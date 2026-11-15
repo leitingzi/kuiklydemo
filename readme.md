@@ -12,3 +12,5 @@ source ~/.zshrc
 brew install cocoapods
 
 kuikly.javaHome=/Users/tangxiebin/Library/Java/JavaVirtualMachines/jbr-17.0.14/Contents/Home
+
+brew install node
