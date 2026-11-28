@@ -1,7 +1,8 @@
 package org.kuikly.yebtdemo1.base
 
-import com.tencent.kuikly.core.base.IPagerId
-import com.tencent.kuikly.core.base.pagerId
+import com.tencent.kuikly.core.base.PagerScope
+import com.tencent.kuikly.core.timer.setTimeout as kuiklySetTimeOut
+
 
 /**
  * 老的方式:，需要显式传递 pagerId
@@ -14,10 +15,17 @@ import com.tencent.kuikly.core.base.pagerId
  * bridgeModule.reportPageCostTimeForError()
  * ```
  */
-internal val IPagerId.bridgeModule: BridgeModule by pagerId {
-    Utils.bridgeModule(it)
+internal val PagerScope.bridgeModule: BridgeModule
+    get() = Utils.bridgeModule(pagerId)
+
+
+internal fun PagerScope.setTimeout(
+    delay: Int,
+    callback: () -> Unit
+): String {
+    return kuiklySetTimeOut(pagerId, delay, callback)
 }
 
-internal fun IPagerId.setTimeout(delay: Int, callback: () -> Unit): String {
-    return com.tencent.kuikly.core.timer.setTimeout(pagerId, delay, callback)
+internal fun PagerScope.logToNative(content: String) {
+    Utils.logToNative(pagerId, content)
 }

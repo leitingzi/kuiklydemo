@@ -1,6 +1,19 @@
 {
   "app": {
     "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "/Users/tangxiebin/AndroidStudioProjects/kuiklydemo/ohosApp/kuiklydemo.p12",
+          "storePassword": "0000001BA38C7A96C60093A1F63211E5EBD5358AA3C9B2F86425CF3016F319FFF400FC84C7C63BC7948501",
+          "keyAlias": "kuiklydemo",
+          "keyPassword": "0000001BDA08044A17F117A3FCA050B813969182F43EE691CE77F6D2D6B194A3735D01A133836885DEE2F3",
+          "signAlg": "SHA256withECDSA",
+          "profile": "/Users/tangxiebin/AndroidStudioProjects/kuiklydemo/ohosApp/kuiklydemoDebug.p7b",
+          "certpath": "/Users/tangxiebin/AndroidStudioProjects/kuiklydemo/ohosApp/kuiklydemo.cer"
+        }
+      }
     ],
     "products": [
       {
