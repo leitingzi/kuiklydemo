@@ -4,9 +4,20 @@ import com.tencent.kuikly.core.annotations.Page
 import com.tencent.kuikly.core.base.ViewBuilder
 import com.tencent.kuikly.core.pager.Pager
 import com.tencent.kuikly.core.views.Text
+import org.kuikly.yebtdemo1.model.ScreenSize
 
 @Page("HelloWorld")
 class HelloWorldPage: Pager() {
+    override fun created() {
+        super.created()
+        val pageData = pageData
+        val screenSize = ScreenSize(
+            width = pageData.deviceWidth,
+            height = pageData.deviceHeight,
+        )
+
+    }
+
     override fun body(): ViewBuilder {
         return {
             attr {
