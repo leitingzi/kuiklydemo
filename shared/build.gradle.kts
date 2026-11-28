@@ -39,8 +39,8 @@ kotlin {
     iosX64()
     iosArm64()
     iosSimulatorArm64()
-
     macosArm64()
+    macosX64()
 
     cocoapods {
         summary = "Some description for the Shared Module"
@@ -123,6 +123,8 @@ dependencies {
         add("kspIosX64", this)
         add("kspIosSimulatorArm64", this)
         add("kspJs", this)
+        add("kspMacosArm64", this)
+        add("kspMacosX64", this)
     }
 }
 
