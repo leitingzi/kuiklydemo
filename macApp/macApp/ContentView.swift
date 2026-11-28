@@ -1,6 +1,6 @@
 //
 //  ContentView.swift
-//  macosApp
+//  macApp
 //
 //  Created by 汤叶斌 on 2026/11/28.
 //

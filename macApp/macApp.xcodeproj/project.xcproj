@@ -11,20 +11,20 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "macosApp", "target-membership": [ "macosApp" ] },
+    { "kind": "folder", "path": "macApp", "target-membership": [ "macApp" ] },
     {
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/macosApp.app", "id": "E549D85B30BA81E80034CFC7", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/macApp.app", "id": "E5F9BCF230BA8E50007F9B82", "type": "wrapper.application", "index": false },
       ],
     },
   ],
   "targets": [
     {
-      "name": "macosApp",
-      "id": "E549D85A30BA81E80034CFC7",
-      "product": "Products/macosApp.app",
+      "name": "macApp",
+      "id": "E5F9BCF130BA8E50007F9B82",
+      "product": "Products/macApp.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
@@ -47,7 +47,7 @@
           "@executable_path/../Frameworks",
         ],
         "MARKETING_VERSION": "1.0",
-        "PRODUCT_BUNDLE_IDENTIFIER": "org.kuikly.yebtdemo1.macosApp",
+        "PRODUCT_BUNDLE_IDENTIFIER": "org.kuikly.yebtdemo1.macApp",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "REGISTER_APP_GROUPS": "YES",
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
