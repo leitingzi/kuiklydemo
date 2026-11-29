@@ -17,7 +17,7 @@ xcode-select --install
 /bin/zsh -c "$(curl -fsSL https://brew-cn.mintimate.cn/install)"
 ```
 2. 刷新终端配置
-```
+```shell
 source ~/.zshrc
 ```
 3. 安装 ruby
@@ -25,15 +25,15 @@ source ~/.zshrc
 brew install ruby
 ```
 4. 配置 ruby 路径
-```
+```shell
 echo 'export PATH="$(brew --prefix)/opt/ruby/bin:$PATH"' >> ~/.zshrc
 ```
 然后刷新终端配置
-```
+```shell
 source ~/.zshrc
 ```
 5. 安装 CocoaPods
-```
+```shell
 brew install cocoapods
 ```
 
@@ -54,6 +54,19 @@ pod install --repo-update
 
 ## 运行 mac App
 1. 工具栏下拉框中选择 macApp 然后运行
+2. 或者使用shell运行 macApp  
+构建并且启动
+```shell
+./app/macApp/runMacApp.sh
+```
+先构建 Kotlin 业务 XCFramework 再启动
+```shell
+./app/macApp/runMacApp.sh --sync
+```
+只构建，不启动
+```shell
+./app/macApp/runMacApp.sh --build-only
+```
 
 ## 运行 鸿蒙 App
 1. 首次运行 Ohos 的话, 需要用鸿蒙 DevEco-Studio 打开 app/ohosApp 目录
@@ -73,11 +86,11 @@ kuikly.javaHome=C:\Users\55338\.jdks\jbr-17.0.14
 
 ## 运行 h5 App
 1. 如果没有 npm 包则需要先安装 nodeJS 和 npm
-```
+```shell
 brew install node
 ```
 再 npm install 安装一下依赖
-```
+```shell
 npm install
 ```
 2. 运行 dev server 服务器

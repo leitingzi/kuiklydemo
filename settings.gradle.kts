@@ -1,3 +1,5 @@
+@file:Suppress("UnstableApiUsage")
+
 pluginManagement {
     repositories {
         google()
@@ -24,8 +26,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "kuiklydemo"
 include(":app:androidApp")
-include(":shared")
 include(":app:h5App")
 include(":app:miniApp")
 
+include(":shared")
 include(":lib:core")

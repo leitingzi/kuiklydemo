@@ -145,9 +145,7 @@ fun getPageName(): String {
 }
 
 fun getCommonCompilerArgs(): List<String> {
-    return listOf(
-        "-Xallocator=std"
-    )
+    return listOf("-Xallocator=std")
 }
 
 fun getLinkerArgs(): List<String> {
