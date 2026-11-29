@@ -1,6 +1,8 @@
 .DS_Store
 /.build
 /Packages
+# Kotlin 业务产物由 ./gradlew :shared:podPublishReleaseXCFramework 生成后拷入，不入库
+/shared.xcframework
 xcuserdata/
 DerivedData/
 .swiftpm/configuration/registries.json

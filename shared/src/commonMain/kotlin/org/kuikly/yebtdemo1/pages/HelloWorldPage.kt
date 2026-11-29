@@ -15,7 +15,6 @@ class HelloWorldPage: Pager() {
             width = pageData.deviceWidth,
             height = pageData.deviceHeight,
         )
-
     }
 
     override fun body(): ViewBuilder {

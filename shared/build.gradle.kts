@@ -47,6 +47,7 @@ kotlin {
         homepage = "Link to the Shared Module homepage"
         version = "1.0"
         ios.deploymentTarget = "15"
+        osx.deploymentTarget = "12"
         podfile = project.file("../iosApp/Podfile")
         framework {
             baseName = "shared"
