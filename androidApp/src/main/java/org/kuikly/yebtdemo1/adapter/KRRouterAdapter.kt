@@ -17,6 +17,7 @@ object KRRouterAdapter : IKRRouterAdapter {
     }
 
     override fun closePage(context: Context) {
-        (context as? Activity)?.finish()
+        val activity = context as? Activity
+        activity?.finish()
     }
 }

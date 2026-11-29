@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import com.tencent.kuikly.core.render.android.adapter.IKRColorParserAdapter
 import org.kuikly.yebtdemo1.SkinIniFile
+import androidx.core.graphics.toColorInt
 
 class KRColorParserAdapter(context: Context) : IKRColorParserAdapter {
 
@@ -33,7 +34,11 @@ class KRColorParserAdapter(context: Context) : IKRColorParserAdapter {
             sectionKey = token,
             defaultValue = null
         )
-            ?: throw IllegalArgumentException("找不到对应的颜色 token=$token，请检查 demo 中 configColor.ini 文件中是否存在改颜色，若不存在，手动更新一下")
-        return Color.parseColor(colorHex)
+
+        if (colorHex == null) {
+            throw IllegalArgumentException("找不到对应的颜色 token=$token，请检查 demo 中 configColor.ini 文件中是否存在改颜色，若不存在，手动更新一下")
+        }
+
+        return colorHex.toColorInt()
     }
 }

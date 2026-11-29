@@ -75,25 +75,24 @@ class KRImageAdapter(val context: Context) : IKRImageAdapter {
                 else -> {}
             }
         }
-        requestBuilder
-            .into(object : CustomTarget<Drawable>() {
 
-                override fun onLoadCleared(placeholder: Drawable?) {
-                    callback.invoke(null)
-                }
+        requestBuilder.into(object : CustomTarget<Drawable>() {
+            override fun onLoadCleared(placeholder: Drawable?) {
+                callback.invoke(null)
+            }
 
-                override fun onLoadFailed(errorDrawable: Drawable?) {
-                    super.onLoadFailed(errorDrawable)
-                    callback.invoke(null)
-                }
+            override fun onLoadFailed(errorDrawable: Drawable?) {
+                super.onLoadFailed(errorDrawable)
+                callback.invoke(null)
+            }
 
-                override fun onResourceReady(
-                    resource: Drawable,
-                    transition: Transition<in Drawable>?,
-                ) {
-                    callback.invoke(resource)
-                }
-            })
+            override fun onResourceReady(
+                resource: Drawable,
+                transition: Transition<in Drawable>?,
+            ) {
+                callback.invoke(resource)
+            }
+        })
     }
 
     private fun loadFromBase64(
@@ -151,5 +150,4 @@ class KRImageAdapter(val context: Context) : IKRImageAdapter {
             1
         }
     }
-
 }

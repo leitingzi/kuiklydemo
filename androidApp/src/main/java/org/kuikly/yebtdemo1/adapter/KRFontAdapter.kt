@@ -13,10 +13,7 @@ object KRFontAdapter : IKRFontAdapter {
             var tfe: Typeface? = null
             when (fontFamily) {
                 "Qvideo Digit" -> {
-                    tfe = Typeface.createFromAsset(
-                        KRApplication.application.assets,
-                        "fonts/$fontFamily.ttf"
-                    )
+                    tfe = Typeface.createFromAsset(KRApplication.application.assets, "fonts/$fontFamily.ttf")
                 }
             }
             result(tfe)

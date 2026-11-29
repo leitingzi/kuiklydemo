@@ -1,8 +1,8 @@
 package org.kuikly.yebtdemo1.adapter
 
 import android.util.Log
+import com.tencent.kuikly.core.render.android.BuildConfig
 import com.tencent.kuikly.core.render.android.adapter.IKRUncaughtExceptionHandlerAdapter
-import org.kuikly.yebtdemo1.BuildConfig
 
 object KRUncaughtExceptionHandlerAdapter : IKRUncaughtExceptionHandlerAdapter {
 
