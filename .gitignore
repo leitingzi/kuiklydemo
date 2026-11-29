@@ -39,3 +39,6 @@ Kotlin-js-store
 *.xcscmblueprint
 *.xcbkptlist
 *.pyc
+
+debug
+release

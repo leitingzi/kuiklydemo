@@ -9,7 +9,7 @@ android {
     defaultConfig {
         applicationId = "org.kuikly.yebtdemo1"
         minSdk = 23
-        targetSdk = 30
+        targetSdk = 34
         versionCode = 1
         versionName = "1.0"
     }
