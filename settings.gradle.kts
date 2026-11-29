@@ -23,9 +23,9 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "kuiklydemo"
-include(":androidApp")
+include(":app:androidApp")
 include(":shared")
-include(":h5App")
-include(":miniApp")
+include(":app:h5App")
+include(":app:miniApp")
 
 include(":lib:core")

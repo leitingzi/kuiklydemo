@@ -3,7 +3,7 @@
 set -e
 
 echo "working path: $(pwd)"
-pushd ohosApp
+pushd app/ohosApp
 SDK_HOME=/Applications/DevEco-Studio.app/Contents
 export DEVECO_SDK_HOME=$SDK_HOME/sdk
 export PATH=$DEVECO_SDK_HOME:$SDK_HOME/jbr/Contents/Home/bin:$SDK_HOME/tools/node/bin:$SDK_HOME/tools/ohpm/bin:$SDK_HOME/tools/hvigor/bin:$PATH
@@ -23,8 +23,14 @@ elif [ -e "$HAP_PATH/entry-default-unsigned.hap" ] && [ ! -e "$HAP_PATH/entry-de
   exit 2
 else
   for target_id in $($HDC_BIN list targets); do
+  # list targets 在设备离线时仍会返回目标，先探测 hdc 会话是否真的可用
+  if ! $HDC_BIN -t "$target_id" shell "echo hdc_ready" >/dev/null 2>&1; then
+    echo "error: 设备 $target_id 的 hdc 通道不可用，请确认模拟器已启动并进入桌面后重试"
+    exit 1
+  fi
   echo "install to $target_id"
-  $HDC_BIN -t "$target_id" shell aa force-stop org.kuikly.yebtdemo1
+  # 首次安装时应用尚不存在，force-stop 会返回 10104002，忽略后继续安装
+  $HDC_BIN -t "$target_id" shell aa force-stop org.kuikly.yebtdemo1 || true
   $HDC_BIN -t "$target_id" install entry/build/default/outputs/default/entry-default-signed.hap
   $HDC_BIN -t "$target_id" shell aa start -a EntryAbility -b org.kuikly.yebtdemo1
   done

@@ -43,9 +43,9 @@ brew install cocoapods
 1. 工具栏下拉框中选择 androidApp, 然后运行
 
 ## 运行 ios App
-1. 首次运行 iOS 的话, 需要先进入 iosApp 目录, 执行下面步骤
+1. 首次运行 iOS 的话, 需要先进入 app/iosApp 目录, 执行下面步骤
 ```shell
-cd iosApp
+cd app/iosApp
 ```
 ```shell
 pod install --repo-update
@@ -56,15 +56,17 @@ pod install --repo-update
 1. 工具栏下拉框中选择 macApp 然后运行
 
 ## 运行 鸿蒙 App
-1. 首次运行 Ohos 的话, 需要用鸿蒙 DevEco-Studio 打开 ohosApp 目录
+1. 首次运行 Ohos 的话, 需要用鸿蒙 DevEco-Studio 打开 app/ohosApp 目录
 2. 在运行之前 App 之前, 需要执行签名操作 File -> Project Structure -> Signing Configs
-3. 修改 Dev Studio 默认的 JDK 路径, 在 `ohosApp/local.properties` 下面手动设置
+3. 在 `app/ohosApp/local.properties` 里配置仓库根路径和 JDK 路径（`kuikly.projectPath` 是相对 ohosApp 目录、指向仓库根的路径，宿主工程移入 app/ 后需为 `../../`）
 macos/linux
 ```properties
+kuikly.projectPath=../../
 kuikly.javaHome=/Users/tangxiebin/Library/Java/JavaVirtualMachines/jbr-17.0.14/Contents/Home
 ```
 windows
 ```properties
+kuikly.projectPath=../../
 kuikly.javaHome=C:\Users\55338\.jdks\jbr-17.0.14
 ```
 4. 工具栏下拉框中选择 ohosApp 然后运行  
@@ -88,11 +90,11 @@ npm run serve
 ```
 4. 拷贝 assets 资源到 dev server
 ```shell
-./gradlew :h5App:copyAssetsToWebpackDevServer
+./gradlew :app:h5App:copyAssetsToWebpackDevServer
 ```
 5. 运行 h5App 服务器
 ```shell
-./gradlew :h5App:jsBrowserDevelopmentRun -t
+./gradlew :app:h5App:jsBrowserDevelopmentRun -t
 ```
 6. 在 [浏览器](http://localhost:8080/) 中查看效果(localhost:8080)  
 
@@ -103,8 +105,8 @@ npm run serve
 ```
 2. 运行 miniApp 服务器
 ```shell
-./gradlew :miniApp:jsMiniAppDevelopmentWebpack
+./gradlew :app:miniApp:jsMiniAppDevelopmentWebpack
 ```
-3. 使用微信小程序开发者工具打开 miniApp 下的 dist 目录
+3. 使用微信小程序开发者工具打开 app/miniApp 下的 dist 目录
 4. 在微信开发者工具中, 根据你的实际页面, 修改 `app.json` 里面的 pages 数组和在 pages 里新建对应的页面
 5. 在微信开发者工具中编译运行

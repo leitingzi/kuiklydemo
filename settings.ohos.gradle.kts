@@ -26,7 +26,7 @@ rootProject.name = "kuiklydemo"
 val buildFileName = "build.ohos.gradle.kts"
 rootProject.buildFileName = buildFileName
 
-include(":androidApp")
+include(":app:androidApp")
 include(":shared")
 project(":shared").buildFileName = buildFileName
 

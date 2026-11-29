@@ -47,7 +47,7 @@ kotlin {
         version = "1.0"
         ios.deploymentTarget = "15"
         osx.deploymentTarget = "12"
-        podfile = project.file("../iosApp/Podfile")
+        podfile = project.file("../app/iosApp/Podfile")
         framework {
             baseName = "shared"
             freeCompilerArgs = freeCompilerArgs + getCommonCompilerArgs()

@@ -8,7 +8,7 @@ PODS:
 DEPENDENCIES:
   - OpenKuiklyIOSRender (~> 2.30.0)
   - SDWebImage
-  - shared (from `../shared`)
+  - shared (from `../../shared`)
 
 SPEC REPOS:
   trunk:
@@ -17,13 +17,13 @@ SPEC REPOS:
 
 EXTERNAL SOURCES:
   shared:
-    :path: "../shared"
+    :path: "../../shared"
 
 SPEC CHECKSUMS:
   OpenKuiklyIOSRender: 9fa6e2bf0c24bb253b5876691d8d0158749f70a8
   SDWebImage: e9fc87c1aab89a8ab1bbd74eba378c6f53be8abf
   shared: f3aac7fafab33192d2c8a389c9778a5da506fc23
 
-PODFILE CHECKSUM: ae2bc3809339c56c2bb70678729a13d57d9e6ea8
+PODFILE CHECKSUM: d119075adfd332b5868cf006fafd354f758b5315
 
 COCOAPODS: 1.17.0

@@ -207,7 +207,7 @@ fun copyAssetsResource() {
         // Output target path, in h5App
         val destDir = Paths.get(
             project.rootDir.absolutePath,
-            "h5App",
+            "app", "h5App",
             "build",
             "distributions",
             "assets"
@@ -242,7 +242,7 @@ fun copyAssetsFileToWebpackDevServer() {
         // Output target path, in h5App
         val destDir = Paths.get(
             project.rootDir.absolutePath,
-            "h5App",
+            "app", "h5App",
             "build", "processedResources", "js", "main", "assets"
         )
 

@@ -28,7 +28,7 @@ kotlin {
         homepage = "Link to the Shared Module homepage"
         version = "1.0"
         ios.deploymentTarget = "15"
-        podfile = project.file("../iosApp/Podfile")
+        podfile = project.file("../app/iosApp/Podfile")
         framework {
             baseName = "shared"
             freeCompilerArgs = freeCompilerArgs + getCommonCompilerArgs()

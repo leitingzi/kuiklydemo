@@ -4,7 +4,7 @@ target 'iosApp' do
   use_frameworks!
   platform :ios, '15'
   pod 'OpenKuiklyIOSRender' , '~> 2.30.0'
-  pod 'shared', :path => '../shared'
+  pod 'shared', :path => '../../shared'
 
   pod 'SDWebImage'
 end
