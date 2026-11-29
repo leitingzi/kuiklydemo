@@ -7,7 +7,6 @@ plugins {
     id("com.google.devtools.ksp")
     id("maven-publish")
     id("com.tencent.kuikly-open.kuikly")
-
 }
 
 val KEY_PAGE_NAME = "pageName"
@@ -59,29 +58,23 @@ kotlin {
     }
 
     sourceSets {
-        val commonMain by getting {
-            dependencies {
-                implementation("com.tencent.kuikly-open:core:${Version.getKuiklyVersion()}")
-                implementation("com.tencent.kuikly-open:core-annotations:${Version.getKuiklyVersion()}")
-
-            }
+        androidMain.dependencies {
+            compileOnly("com.tencent.kuikly-open:core-render-android:${Version.getKuiklyVersion()}")
         }
-        val commonTest by getting {
-            dependencies {
-                implementation(kotlin("test"))
-            }
+        commonMain.dependencies {
+            implementation("com.tencent.kuikly-open:core:${Version.getKuiklyVersion()}")
+            implementation("com.tencent.kuikly-open:core-annotations:${Version.getKuiklyVersion()}")
+            implementation(project(":lib:core"))
         }
-        val androidMain by getting {
-            dependencies {
-                compileOnly("com.tencent.kuikly-open:core-render-android:${Version.getKuiklyVersion()}")
-            }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
         }
 
         val iosX64Main by getting
         val iosArm64Main by getting
         val iosSimulatorArm64Main by getting
         val iosMain by creating {
-            dependsOn(commonMain)
+            dependsOn(commonMain.get())
             iosX64Main.dependsOn(this)
             iosArm64Main.dependsOn(this)
             iosSimulatorArm64Main.dependsOn(this)
@@ -90,7 +83,7 @@ kotlin {
         val iosArm64Test by getting
         val iosSimulatorArm64Test by getting
         val iosTest by creating {
-            dependsOn(commonTest)
+            dependsOn(commonTest.get())
             iosX64Test.dependsOn(this)
             iosArm64Test.dependsOn(this)
             iosSimulatorArm64Test.dependsOn(this)

@@ -4,6 +4,7 @@ import com.tencent.kuikly.core.annotations.Page
 import com.tencent.kuikly.core.base.ViewBuilder
 import com.tencent.kuikly.core.pager.Pager
 import com.tencent.kuikly.core.views.Text
+import org.kuikly.yebtdemo1.lib.core.Logger
 import org.kuikly.yebtdemo1.model.ScreenSize
 
 @Page("HelloWorld")
@@ -15,6 +16,10 @@ class HelloWorldPage: Pager() {
             width = pageData.deviceWidth,
             height = pageData.deviceHeight,
         )
+
+        Logger.log {
+            "screenSize: $screenSize"
+        }
     }
 
     override fun body(): ViewBuilder {

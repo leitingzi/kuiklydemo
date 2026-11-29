@@ -27,3 +27,5 @@ include(":androidApp")
 include(":shared")
 include(":h5App")
 include(":miniApp")
+
+include(":lib:core")
