@@ -1,10 +1,11 @@
 ## 环境准备
 ### 必备工具
-JetBrains ToolBox  
-Android Studio(需要kotlin multiplatform插件和Kuikly插件)  
-IntelliJ IDEA(需要kotlin multiplatform插件)  
-Dev Studio  
-微信开发者工具  
+[JetBrains ToolBox](https://www.jetbrains.com/toolbox-app/)  
+Android Studio (可在JetBrains ToolBox中下载) (需要kotlin multiplatform插件和Kuikly插件)  
+IntelliJ IDEA (可在JetBrains ToolBox中下载)    
+Xcode  
+[Dev Studio ](https://developer.huawei.com/consumer/cn/deveco-studio/) 
+[微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/stable_backup.html)  
 
 ### 安装 xcode 命令行工具
 ```shell
