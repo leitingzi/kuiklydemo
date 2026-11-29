@@ -3,6 +3,7 @@ import com.tencent.kuikly.gradle.config.KuiklyConfig
 plugins {
     kotlin("multiplatform")
     kotlin("native.cocoapods")
+    kotlin("plugin.compose")
     id("com.android.library")
     id("com.google.devtools.ksp")
     id("maven-publish")
@@ -64,6 +65,8 @@ kotlin {
         commonMain.dependencies {
             implementation("com.tencent.kuikly-open:core:${Version.getKuiklyVersion()}")
             implementation("com.tencent.kuikly-open:core-annotations:${Version.getKuiklyVersion()}")
+            // Kuikly Compose DSL（与自研 DSL 共存，按页面粒度使用）
+            implementation("com.tencent.kuikly-open:compose:${Version.getKuiklyVersion()}")
             implementation(project(":lib:core"))
         }
         commonTest.dependencies {

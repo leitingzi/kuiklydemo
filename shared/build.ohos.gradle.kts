@@ -1,6 +1,7 @@
 plugins {
     kotlin("multiplatform")
     kotlin("native.cocoapods")
+    kotlin("plugin.compose")
     id("com.android.library")
     id("com.google.devtools.ksp")
     id("maven-publish")
@@ -48,6 +49,8 @@ kotlin {
             dependencies {
                 implementation("com.tencent.kuikly-open:core:${Version.getKuiklyOhosVersion()}")
                 implementation("com.tencent.kuikly-open:core-annotations:${Version.getKuiklyOhosVersion()}")
+                // Kuikly Compose DSL（鸿蒙使用 -ohos 后缀制品）
+                implementation("com.tencent.kuikly-open:compose:${Version.getKuiklyOhosVersion()}")
                 implementation(project(":lib:core"))
             }
         }
