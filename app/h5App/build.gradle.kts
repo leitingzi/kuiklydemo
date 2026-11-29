@@ -259,21 +259,25 @@ fun copyAssetsFileToWebpackDevServer() {
 
 project.afterEvaluate {
     // At this point, project configuration is complete,
-    // register build h5 page release version related build methods here
+    // register build h5 page release version related build methods here.
+    //
+    // IMPORTANT: all file operations must stay inside doLast (execution phase).
+    // Running them in the configuration block breaks Gradle sync: the IDE realizes
+    // every task during sync, which would try to unzip a JS bundle that hasn't
+    // been built yet and fail with "Could not create task ... publishLocalJSBundle".
 
     // Register Release unified packaging processing task
     tasks.register("publishLocalJSBundle") {
         group = "kuikly"
 
-        // First execute h5App build task
-        dependsOn("jsBrowserDistribution")
-        // Then copy corresponding nativevue2.zip from business build result and copy nativevue2.js
-        // to h5App's release directory
-        copyLocalJSBundle()
-        // Copy assets resources
-        copyAssetsResource()
+        // Build h5App's own JS distribution and the business (shared) local JS bundle first
+        dependsOn("jsBrowserDistribution", ":shared:packLocalJSBundleRelease")
         doLast {
-            // Finally modify html file page.js reference
+            // Copy nativevue2.js out of the business build result into h5App's release directory
+            copyLocalJSBundle()
+            // Copy assets resources
+            copyAssetsResource()
+            // Finally modify html file's page.js reference
             generateLocalHtml()
         }
     }
@@ -282,20 +286,22 @@ project.afterEvaluate {
     tasks.register("publishSplitJSBundle") {
         group = "kuikly"
 
-        // First execute h5App build task
-        dependsOn("jsBrowserDistribution")
-        // Then copy corresponding page js from business build result to h5App's release directory
-        copySplitJSBundle()
-        // Copy assets resources
-        copyAssetsResource()
+        // Build h5App's own JS distribution and the business (shared) split JS bundle first
+        dependsOn("jsBrowserDistribution", ":shared:packSplitJSBundleRelease")
         doLast {
-            // Finally modify html file page.js reference
+            // Copy page js files from the business build result into h5App's release directory
+            copySplitJSBundle()
+            // Copy assets resources
+            copyAssetsResource()
+            // Finally modify html file's page.js reference
             generateSplitHtml()
         }
     }
 
     // Copy assets resources to devServer directory when using webpack for development debugging
     tasks.register("copyAssetsToWebpackDevServer") {
-        copyAssetsFileToWebpackDevServer()
+        doLast {
+            copyAssetsFileToWebpackDevServer()
+        }
     }
 }

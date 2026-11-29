@@ -122,17 +122,19 @@ project.afterEvaluate {
         group = "kuikly"
         // First execute jsBrowserProductionWebpack build task
         dependsOn("jsBrowserProductionWebpack")
-        // Then copy corresponding nativevue2.zip from business build result and copy nativevue2.js
-        // to miniApp's release directory
-        copyLocalJSBundle("distributions")
+        // Copy the business JS result only at execution time. Doing this during
+        // configuration would delete dist/business on every Gradle sync.
+        doLast {
+            copyLocalJSBundle("distributions")
+        }
     }
 
     tasks.register("jsMiniAppDevelopmentWebpack") {
         group = "kuikly"
         // First execute jsBrowserDevelopmentWebpack build task
         dependsOn("jsBrowserDevelopmentWebpack")
-        // Then copy corresponding nativevue2.zip from business build result and copy nativevue2.js
-        // to miniApp's release directory
-        copyLocalJSBundle("developmentExecutable")
+        doLast {
+            copyLocalJSBundle("developmentExecutable")
+        }
     }
 }
