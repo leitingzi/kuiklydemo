@@ -21,6 +21,11 @@ import com.tencent.kuikly.core.base.attr.ImageUri
 
 @Page("HelloCompose")
 class HelloComposePage : ComposeContainer() {
+    override fun created() {
+        super.created()
+        val pageData = pageData
+    }
+
     override fun willInit() {
         super.willInit()
         setContent {
