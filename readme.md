@@ -1,30 +1,79 @@
-## 环境准备
-### 必备工具
-[JetBrains ToolBox](https://www.jetbrains.com/toolbox-app/)  
-Android Studio (可在JetBrains ToolBox中下载) (需要kotlin multiplatform插件和Kuikly插件)  
-IntelliJ IDEA (可在JetBrains ToolBox中下载)    
-Xcode  
-[Dev Studio ](https://developer.huawei.com/consumer/cn/deveco-studio/) 
-[微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/stable_backup.html)  
+# Kuikly 多端模板项目
 
-### 安装 xcode 命令行工具
+## 项目说明
+
+基于 Kotlin Multiplatform + Kuikly 的多端模板工程。在 `shared` 中编写一套业务代码，可同时运行到 Android、iOS、macOS、鸿蒙（HarmonyOS NEXT）、H5 和微信小程序等平台；各平台的宿主壳工程统一放在 `app/` 目录下。
+
+### 目录结构
+
+```
+kuiklydemo/
+├── shared/                          # 业务共享代码（commonMain）
+│   └── src/commonMain/kotlin/org/kuikly/yebtdemo1/
+│       ├── RouterPage.kt            # 路由入口页 @Page("router")，输入 pageName 跳转
+│       └── pages/
+│           ├── HelloWorldPage.kt    # Kuikly 自研 DSL 示例 @Page("HelloWorld")
+│           └── HelloComposePage.kt  # Compose DSL 示例 @Page("HelloCompose")
+├── app/                             # 各平台宿主工程
+│   ├── androidApp/                  # Android
+│   ├── iosApp/                      # iOS（CocoaPods）
+│   ├── macApp/                      # macOS
+│   ├── ohosApp/                     # 鸿蒙（DevEco Studio）
+│   ├── h5App/                       # H5（Kotlin/JS + webpack）
+│   └── miniApp/                     # 微信小程序（Kotlin/JS）
+├── lib/core/                        # 公共基础库（Logger 等）
+├── build.gradle.kts / settings.gradle.kts             # 常规（非鸿蒙）Gradle 构建
+└── build.ohos.gradle.kts / settings.ohos.gradle.kts   # 鸿蒙 Gradle 构建
+```
+
+### 两套 DSL
+
+`shared` 中 Kuikly 自研 DSL 与 Compose DSL 共存，按**页面粒度**使用，互不影响：
+
+- **自研 DSL**：继承 `Pager`，重写 `body(): ViewBuilder`，用 `Text { attr { ... } }` 方式声明 UI（见 `HelloWorldPage.kt`）。
+- **Compose DSL**：继承 `ComposeContainer`，在 `willInit()` 中调用 `setContent { ... }`（见 `HelloComposePage.kt`）。
+- 每个页面通过 `@Page("页面名")` 注册，宿主端按 `pageName` 打开对应页面。
+- 各端启动后默认进入 `router` 页，在输入框中分别输入 `HelloWorld` 或 `HelloCompose` 即可体验两套 DSL 示例。
+
+## 环境准备
+
+### 必备工具
+
+| 工具 | 用途 | 备注 |
+| --- | --- | --- |
+| JDK 17 | Gradle 8.7 / AGP 8.5 的运行环境 | 需使用 17；过高版本（如 Java 25）不被 Gradle 支持 |
+| [JetBrains Toolbox](https://www.jetbrains.com/toolbox-app/) | 统一管理 IDE | — |
+| Android Studio（Toolbox 中安装） | Android 宿主 & Gradle 同步 | 需安装 Kotlin Multiplatform 插件和 Kuikly 插件 |
+| IntelliJ IDEA（Toolbox 中安装） | 编辑共享代码 | — |
+| Xcode | iOS / macOS 构建 | 仅 macOS |
+| CocoaPods | iOS 依赖管理 | 仅 macOS |
+| [DevEco Studio](https://developer.huawei.com/consumer/cn/deveco-studio/) | 鸿蒙宿主 | — |
+| [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/stable_backup.html) | 微信小程序调试 | — |
+| Node.js（自带 npm） | H5 / 小程序的 dev server | 仅 H5 / 小程序需要 |
+
+### 安装 Xcode 命令行工具（macOS）
+
 ```shell
 xcode-select --install
 ```
 
-### 安装 CocoaPods
+### 安装 CocoaPods（macOS）
+
 1. 安装 brew
 ```shell
 /bin/zsh -c "$(curl -fsSL https://brew-cn.mintimate.cn/install)"
 ```
+
 2. 刷新终端配置
 ```shell
 source ~/.zshrc
 ```
+
 3. 安装 ruby
 ```shell
 brew install ruby
 ```
+
 4. 配置 ruby 路径
 ```shell
 echo 'export PATH="$(brew --prefix)/opt/ruby/bin:$PATH"' >> ~/.zshrc
@@ -33,116 +82,133 @@ echo 'export PATH="$(brew --prefix)/opt/ruby/bin:$PATH"' >> ~/.zshrc
 ```shell
 source ~/.zshrc
 ```
+
 5. 安装 CocoaPods
 ```shell
 brew install cocoapods
 ```
 
 ### 修改项目配置
-1. 设置项目 jdk17 `gradle.properties`
-查看 jdk 路径
-```shelldistributionUrl=https\://services.gradle.org/distributions/gradle-8.7-all.zip
-# windows
+
+1. 指定 Gradle 使用的 JDK 17（`gradle.properties`）
+
+先查看本机 JDK 路径：
+```shell
+# Windows
 where.exe java
-# 去掉最后的 \bin\java.exe
-# macos
+# 去掉末尾的 \bin\java.exe
+
+# macOS
 /usr/libexec/java_home
 ```
+
+在 `gradle.properties` 中配置（替换 `<...>` 为你的实际路径；注意 properties 文件中 Windows 路径的反斜杠要写成两个）：
 ```properties
-# windows
-org.gradle.java.home=C:\\Users\\v_yebtang\\.jdks\\jbrsdk_jcef-17.0.14
-# macos
-org.gradle.java.home=/Users/tangxiebin/Library/Java/JavaVirtualMachines/jbr-17.0.14/Contents/Home
+# Windows 示例
+org.gradle.java.home=C:\\Users\\<用户名>\\.jdks\\jbr-17.0.14
+# macOS 示例
+org.gradle.java.home=/Users/<用户名>/Library/Java/JavaVirtualMachines/jbr-17.0.14/Contents/Home
 ```
-2. 设置项目的 gradle 源 `gradle/wrapper/gradle-wrapper.properties`
+
+2. 设置 Gradle 下载源（`gradle/wrapper/gradle-wrapper.properties`）
 ```properties
 # 官方
 distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-all.zip
-# 腾讯镜像
+# 腾讯镜像（可选）
 distributionUrl=https\://mirrors.cloud.tencent.com/gradle/gradle-8.7-all.zip
 ```
 
-## 运行 android App
-1. 工具栏下拉框中选择 androidApp, 然后运行
+3. Android SDK：首次用 Android Studio 打开工程根目录时会自动生成 `local.properties`（`sdk.dir`），无需手动修改。
 
-## 运行 ios App
-1. 首次运行 iOS 的话, 需要先进入 app/iosApp 目录, 执行下面步骤
+## 运行各端 App
+
+> 常规平台用 Android Studio / IntelliJ IDEA 打开工程**根目录**；鸿蒙 App 用 DevEco Studio 单独打开 `app/ohosApp` 目录。
+> 各端启动后默认进入 `router` 页，输入 `HelloWorld` 或 `HelloCompose` 可查看两套 DSL 示例。
+
+### 运行 Android App
+
+工具栏运行配置下拉框中选择 `androidApp`，点击运行。
+
+### 运行 iOS App（macOS）
+
+1. 首次运行前，先生成 framework 并安装依赖：
 ```shell
+./gradlew :shared:generateDummyFramework
 cd app/iosApp
-```
-```shell
 pod install --repo-update
 ```
-2. 工具栏下拉框中选择 iosApp, 然后运行
+> 若已做过 Gradle 同步（IDE 已生成 `shared/build/cocoapods/framework`），可跳过 `generateDummyFramework`，直接 `pod install`。
 
-## 运行 mac App
-1. 工具栏下拉框中选择 macApp 然后运行
-2. 或者使用shell运行 macApp  
-构建并且启动
+2. 工具栏下拉框中选择 `iosApp`，点击运行。
+
+### 运行 macOS App
+
+工具栏下拉框中选择 `macApp`，点击运行；或使用脚本：
 ```shell
-./app/macApp/runMacApp.sh
-```
-先构建 Kotlin 业务 XCFramework 再启动
-```shell
-./app/macApp/runMacApp.sh --sync
-```
-只构建，不启动
-```shell
-./app/macApp/runMacApp.sh --build-only
+./app/macApp/runMacApp.sh                # 构建并启动（已有业务产物时跳过 Kotlin 构建）
+./app/macApp/runMacApp.sh --sync         # 先重新构建 Kotlin 业务 XCFramework 再启动
+./app/macApp/runMacApp.sh --build-only   # 只构建，不启动
 ```
 
-## 运行 鸿蒙 App
-1. 首次运行 Ohos 的话, 需要用鸿蒙 DevEco-Studio 打开 app/ohosApp 目录
-2. 在运行之前 App 之前, 需要执行签名操作 File -> Project Structure -> Signing Configs
-3. 在 `app/ohosApp/local.properties` 里配置仓库根路径和 JDK 路径（`kuikly.projectPath` 是相对 ohosApp 目录、指向仓库根的路径，宿主工程移入 app/ 后需为 `../../`）
-macos/linux
+### 运行鸿蒙 App
+
+1. 用 DevEco Studio 打开 `app/ohosApp` 目录。
+2. 运行前先配置签名：File -> Project Structure -> Signing Configs（也可参考 `app/ohosApp/runOhosApp.sh` 中的提示）。
+3. 在 `app/ohosApp/local.properties` 中配置（文件不存在则新建；`kuikly.projectPath` 是相对 `ohosApp` 目录、指向仓库根的路径，宿主工程位于 `app/` 下时为 `../../`）：
 ```properties
 kuikly.projectPath=../../
-kuikly.javaHome=/Users/tangxiebin/Library/Java/JavaVirtualMachines/jbr-17.0.14/Contents/Home
+# macOS / Linux
+kuikly.javaHome=/Users/<用户名>/Library/Java/JavaVirtualMachines/jbr-17.0.14/Contents/Home
+# Windows
+kuikly.javaHome=C:\\Users\\<用户名>\\.jdks\\jbr-17.0.14
 ```
-windows
-```properties
-kuikly.projectPath=../../
-kuikly.javaHome=C:\Users\55338\.jdks\jbr-17.0.14
-```
-4. 工具栏下拉框中选择 ohosApp 然后运行  
+4. 工具栏下拉框中选择 `ohosApp`，点击运行。
 
-## 运行 h5 App
-1. 如果没有 npm 包则需要先安装 nodeJS 和 npm
-```shell
-brew install node
-```
-再 npm install 安装一下依赖
+> 也可执行 `./app/ohosApp/runOhosApp.sh`，但脚本内置 macOS 版 DevEco Studio 路径，运行前需先启动模拟器并完成签名。
+
+### 运行 H5 App
+
+1. 安装 Node.js（自带 npm）。Windows 请从 nodejs.org 下载安装，macOS 也可执行 `brew install node`。然后安装项目依赖：
 ```shell
 npm install
 ```
-2. 运行 dev server 服务器
+
+2. 启动 dev server（脚本会同时启动 whistle，监听 8083 端口提供业务 JS Bundle）：
 ```shell
 npm run serve
 ```
-3. 编译 h5App 代码成 js
+
+3. 编译 `shared` 业务代码为 JS：
 ```shell
 ./gradlew :shared:packLocalJsBundleDebug
 ```
-4. 拷贝 assets 资源到 dev server
+
+4. 拷贝 assets 资源到 dev server：
 ```shell
 ./gradlew :app:h5App:copyAssetsToWebpackDevServer
 ```
-5. 运行 h5App 服务器
+
+5. 启动 h5App webpack 开发服务器：
 ```shell
 ./gradlew :app:h5App:jsBrowserDevelopmentRun -t
 ```
-6. 在 [浏览器](http://localhost:8080/) 中查看效果(localhost:8080)  
 
-## 运行 微信小程序
-1. 编译 shared 代码成 js
+6. 浏览器打开 [http://localhost:8080/](http://localhost:8080/) 查看效果。
+
+### 运行微信小程序
+
+1. 编译 `shared` 业务代码为 JS：
 ```shell
 ./gradlew :shared:packLocalJsBundleDebug
 ```
-2. 运行 miniApp 服务器
+
+2. 构建小程序 JS：
 ```shell
 ./gradlew :app:miniApp:jsMiniAppDevelopmentWebpack
 ```
-3. 使用微信小程序开发者工具打开 app/miniApp 下的 dist 目录
-4. 在微信开发者工具中, 根据你的实际页面, 修改 `app.json` 里面的 pages 数组和在 pages 里新建对应的页面
-5. 在微信开发者工具中编译运行
+
+3. 用微信开发者工具打开 `app/miniApp` 下的 `dist` 目录。
+
+4. 根据实际页面，在微信开发者工具中修改 `app.json` 里面的 `pages` 数组，并在 `pages` 里新建对应页面。
+
+5. 在微信开发者工具中编译运行。
