@@ -1,25 +1,23 @@
 package org.kuikly.yebtdemo1.pages
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import com.tencent.kuikly.compose.ComposeContainer
-import com.tencent.kuikly.compose.foundation.layout.Box
-import com.tencent.kuikly.compose.foundation.layout.Column
-import com.tencent.kuikly.compose.foundation.layout.fillMaxSize
-import com.tencent.kuikly.compose.foundation.layout.padding
+import com.tencent.kuikly.compose.foundation.Image
+import com.tencent.kuikly.compose.foundation.layout.*
 import com.tencent.kuikly.compose.material3.Button
 import com.tencent.kuikly.compose.material3.MaterialTheme
 import com.tencent.kuikly.compose.material3.Text
+import com.tencent.kuikly.compose.resources.DrawableResource
+import com.tencent.kuikly.compose.resources.InternalResourceApi
+import com.tencent.kuikly.compose.resources.painterResource
 import com.tencent.kuikly.compose.setContent
 import com.tencent.kuikly.compose.ui.Alignment
 import com.tencent.kuikly.compose.ui.Modifier
+import com.tencent.kuikly.compose.ui.platform.LocalActivity
 import com.tencent.kuikly.compose.ui.unit.dp
 import com.tencent.kuikly.compose.ui.unit.sp
 import com.tencent.kuikly.core.annotations.Page
+import com.tencent.kuikly.core.base.attr.ImageUri
 
 @Page("HelloCompose")
 class HelloComposePage : ComposeContainer() {
@@ -33,6 +31,7 @@ class HelloComposePage : ComposeContainer() {
     }
 }
 
+@OptIn(InternalResourceApi::class)
 @Composable
 private fun HelloComposeScreen() {
     var count by remember { mutableIntStateOf(0) }
@@ -56,6 +55,17 @@ private fun HelloComposeScreen() {
             ) {
                 Text(text = "Click me")
             }
+
+            val imageUri = ImageUri
+                .commonAssets("compose_multiplatform.png")
+                .toUrl(LocalActivity.current.pageName)
+            Image(
+                painter = painterResource(DrawableResource(imageUri)),
+                contentDescription = null,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .size(120.dp),
+            )
         }
     }
 }
