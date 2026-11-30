@@ -12,6 +12,15 @@ kotlin {
         }
     }
 
+    // JVM target：让 commonMain 中的共享代码（如 Logger）可被 Ktor 服务端复用
+    jvm {
+        compilations.all {
+            kotlinOptions {
+                jvmTarget = "17"
+            }
+        }
+    }
+
     js(IR) {
         browser()
         binaries.executable()

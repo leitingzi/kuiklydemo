@@ -2,7 +2,8 @@
 
 ## 项目说明
 
-基于 Kotlin Multiplatform + Kuikly 的多端模板工程。在 `shared` 中编写一套业务代码，可同时运行到 Android、iOS、macOS、鸿蒙（HarmonyOS NEXT）、H5 和微信小程序等平台；各平台的宿主壳工程统一放在 `app/` 目录下。
+基于 Kotlin Multiplatform + Kuikly 的多端模板工程。在 `shared` 中编写一套业务代码，可同时运行到 Android、iOS、macOS、鸿蒙（HarmonyOS NEXT）、H5 和微信小程序等平台；  
+各平台的宿主壳工程统一放在 `app/` 目录下。`lib/core` 中的公共代码（如 `Logger`）除供各端复用外，还通过 JVM target 被 server 模块（Ktor 服务端）共享。
 
 ### 目录结构
 
@@ -21,7 +22,11 @@ kuiklydemo/
 │   ├── ohosApp/                     # 鸿蒙（DevEco Studio）
 │   ├── h5App/                       # H5（Kotlin/JS + webpack）
 │   └── miniApp/                     # 微信小程序（Kotlin/JS）
-├── lib/core/                        # 公共基础库（Logger 等）
+├── lib/core/                        # 公共基础库（Logger 等，含 JVM target 供服务端复用）
+├── server/                          # Ktor 服务端（JVM / Netty）
+│   └── src/
+│       ├── main/kotlin/.../Application.kt        # 服务入口与路由
+│       └── test/kotlin/.../ApplicationTest.kt    # 白盒测试（testApplication）
 ├── build.gradle.kts / settings.gradle.kts             # 常规（非鸿蒙）Gradle 构建
 └── build.ohos.gradle.kts / settings.ohos.gradle.kts   # 鸿蒙 Gradle 构建
 ```
@@ -244,3 +249,28 @@ npm run serve
 4. 根据实际页面，在微信开发者工具中修改 `app.json` 里面的 `pages` 数组，并在 `pages` 里新建对应页面。
 
 5. 在微信开发者工具中编译运行。
+
+### 运行 Ktor 服务端
+
+server 是独立的 JVM 模块，使用 Ktor 3.1.0 + Netty 引擎，通过 `implementation(project(":lib:core"))` 复用公共基础库中的 `Logger`。`lib/core` 为此新增了 `jvm()` target，因此同一份 `commonMain` 代码可同时服务于客户端与服务端。
+
+1. 启动服务
+在工程根目录执行：
+```shell
+./gradlew :server:run
+```
+或先构建发行包再运行：
+```shell
+./gradlew :server:installDist
+./server/build/install/server/bin/server       # Windows 下可用 server.bat
+```
+
+2. 接口列表：
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/` | 启动提示文本 |
+
+3. 运行白盒测试
+```shell
+./gradlew :server:test
+```

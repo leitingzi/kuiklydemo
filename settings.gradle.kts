@@ -30,4 +30,5 @@ include(":app:h5App")
 include(":app:miniApp")
 
 include(":shared")
+include(":server")
 include(":lib:core")
