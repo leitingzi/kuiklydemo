@@ -101,12 +101,10 @@ class KuiklyPageView : IKuiklyRenderViewExport,
                 pageName = propValue as String
                 true
             }
-
             "pageData" -> {
                 pageData = propValue as String
                 true
             }
-
             else -> super.setProp(propKey, propValue)
         }
     }

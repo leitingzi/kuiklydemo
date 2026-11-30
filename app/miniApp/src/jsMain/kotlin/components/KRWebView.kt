@@ -11,8 +11,7 @@ import kotlin.js.json
 
 class KRWebView : IKuiklyRenderViewExport {
     private val webElement = MiniWebViewElement()
-    override val ele: Element
-        get() = webElement.unsafeCast<Element>()
+    override val ele: Element get() = webElement.unsafeCast<Element>()
 
     override fun setProp(propKey: String, propValue: Any): Boolean {
         return when (propKey) {
@@ -26,16 +25,13 @@ class KRWebView : IKuiklyRenderViewExport {
                     MiniGlobal.globalThis.hasWebViewShowDialog = true
                     NativeApi.plat.showToast(
                         json(
-                            "title" to "Mini program web-view will automatically " +
-                                    "fill the full screen, cannot set width, height and position",
+                            "title" to "Mini program web-view will automatically fill the full screen, cannot set width, height and position",
                             "duration" to 3000,
                             "icon" to "none"
                         )
                     )
                 }
-                Log.warn(
-                    "Mini program web-view will automatically fill the full screen, cannot set width, height and position"
-                )
+                Log.warn("Mini program web-view will automatically fill the full screen, cannot set width, height and position")
                 true
             }
 

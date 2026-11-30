@@ -7,8 +7,7 @@ import org.w3c.dom.Element
 
 class KRMyView : IKuiklyRenderViewExport {
     private val div = MiniDivElement()
-    override val ele: Element
-        get() = div.unsafeCast<Element>()
+    override val ele: Element get() = div.unsafeCast<Element>()
     private val innerText = MiniSpanElement()
 
     init {
@@ -19,9 +18,8 @@ class KRMyView : IKuiklyRenderViewExport {
         return when (propKey) {
             MESSAGE -> {
                 innerText.textContent = propValue.unsafeCast<String>()
-                return true
+                true
             }
-
             else -> super.setProp(propKey, propValue)
         }
     }

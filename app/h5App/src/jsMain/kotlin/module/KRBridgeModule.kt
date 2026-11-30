@@ -13,29 +13,12 @@ import kotlin.js.Date
 class KRBridgeModule : KuiklyRenderBaseModule() {
     override fun call(method: String, params: String?, callback: KuiklyRenderCallback?): Any? {
         return when (method) {
-            "toast" -> {
-                toast(params)
-            }
-
-            "log" -> {
-                console.log(params)
-            }
-
-            "currentTimestamp" -> {
-                currentTimestamp(params)
-            }
-
-            "dateFormatter" -> {
-                dateFormatter(params)
-            }
-
+            "toast" -> toast(params)
+            "log" -> console.log(params)
+            "currentTimestamp" -> currentTimestamp(params)
+            "dateFormatter" -> dateFormatter(params)
             else -> {
-                callback?.invoke(
-                    mapOf(
-                        "code" to -1,
-                        "message" to "Method does not exist"
-                    )
-                )
+                callback?.invoke(mapOf("code" to -1, "message" to "Method does not exist"))
             }
         }
     }

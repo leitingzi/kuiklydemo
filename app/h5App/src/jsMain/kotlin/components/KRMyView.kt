@@ -10,16 +10,14 @@ import org.w3c.dom.HTMLElement
 class KRMyView : IKuiklyRenderViewExport {
     private val div = document.createElement("div")
 
-    override val ele: HTMLElement
-        get() = div.unsafeCast<HTMLElement>()
+    override val ele: HTMLElement get() = div.unsafeCast<HTMLElement>()
 
     override fun setProp(propKey: String, propValue: Any): Boolean {
         return when (propKey) {
             MESSAGE -> {
                 ele.innerHTML = propValue.unsafeCast<String>()
-                return true
+                true
             }
-
             else -> super.setProp(propKey, propValue)
         }
     }

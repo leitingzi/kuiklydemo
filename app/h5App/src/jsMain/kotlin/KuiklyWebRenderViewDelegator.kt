@@ -24,12 +24,7 @@ class KuiklyWebRenderViewDelegator : KuiklyRenderViewDelegatorDelegate {
         size: SizeI,
     ) {
         // Initialize and create view
-        delegate.onAttach(
-            containerId,
-            pageName,
-            pageData,
-            size,
-        )
+        delegate.onAttach(containerId, pageName, pageData, size)
     }
 
     /**
