@@ -38,7 +38,29 @@ source ~/.zshrc
 brew install cocoapods
 ```
 
-
+### 修改项目配置
+1. 设置项目 jdk17 `gradle.properties`
+查看 jdk 路径
+```shelldistributionUrl=https\://services.gradle.org/distributions/gradle-8.7-all.zip
+# windows
+where.exe java
+# 去掉最后的 \bin\java.exe
+# macos
+/usr/libexec/java_home
+```
+```properties
+# windows
+org.gradle.java.home=C:\\Users\\v_yebtang\\.jdks\\jbrsdk_jcef-17.0.14
+# macos
+org.gradle.java.home=/Users/tangxiebin/Library/Java/JavaVirtualMachines/jbr-17.0.14/Contents/Home
+```
+2. 设置项目的 gradle 源 `gradle/wrapper/gradle-wrapper.properties`
+```properties
+# 官方
+distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-all.zip
+# 腾讯镜像
+distributionUrl=https\://mirrors.cloud.tencent.com/gradle/gradle-8.7-all.zip
+```
 
 ## 运行 android App
 1. 工具栏下拉框中选择 androidApp, 然后运行
