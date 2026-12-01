@@ -2,8 +2,10 @@
 
 ## 项目说明
 
-基于 Kotlin Multiplatform + Kuikly 的多端模板工程。在 `shared` 中编写一套业务代码，可同时运行到 Android、iOS、macOS、鸿蒙（HarmonyOS NEXT）、H5 和微信小程序等平台；  
-各平台的宿主壳工程统一放在 `app/` 目录下。`lib/core` 中的公共代码（如 `Logger`）除供各端复用外，还通过 JVM target 被 server 模块（Ktor 服务端）共享。
+该项目是基于 [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform/get-started.html) + [Kuikly](https://kuikly.tds.qq.com/home) 的多端模板工程。  
+在 `shared` 模块中构建统一的跨平台业务层，通过 kotlin multiplatform 实现一次编写，多平台共享， 覆盖 Android、iOS、macOS、HarmonyOS NEXT、H5 及 微信小程序。  
+各平台的宿主应用工程统一收敛至 `app/` 目录下。  
+`lib/core` 模块中的公共代码，除供各客户端复用外，还通过 JVM 目标被 server 模块（[Ktor 服务端](https://ktor.io/)）共享，实现客户端与服务端基础代码的统一复用。
 
 ### 目录结构
 
@@ -26,46 +28,11 @@ kuiklydemo/
 ├── lib/core/                        # 公共基础库（Logger 等，含 JVM target 供服务端复用）
 ├── lib/network/                     # 网络请求封装（NetworkApi，Kuikly NetworkModule GET 示例）
 ├── server/                          # Ktor 服务端（JVM / Netty）
-│   └── src/
-│       ├── main/kotlin/.../Application.kt        # 服务入口与路由
-│       └── test/kotlin/.../ApplicationTest.kt    # 白盒测试（testApplication）
 ├── build.gradle.kts / settings.gradle.kts             # 常规（非鸿蒙）Gradle 构建
-└── build.ohos.gradle.kts / settings.ohos.gradle.kts   # 鸿蒙 Gradle 构建
+├── build.ohos.gradle.kts / settings.ohos.gradle.kts   # 鸿蒙 Gradle 构建
+├── 一键改项目名与包名.bat            # 首次使用：一键替换项目名与包名（Windows）
+└── kuikly模块生成.bat                # 快速生成 / 卸载 lib 模块（Windows）
 ```
-
-## 使用脚本生成 / 卸载 lib 模块
-
-工程根目录下提供了 `kuikly模块生成.bat`（Windows 下双击运行），用于快速创建参照 `lib/core` 结构的 Kuikly 模块，或将模块从 Gradle 中卸载（保留文件）。运行后先选择操作：
-
-```text
-1 = Add module                 （添加模块 / 重新加载）
-2 = Unload module (keep files) （从 Gradle 卸载，保留文件）
-```
-
-### 添加模块（选 1）
-
-只需输入模块名（如 `network`），包名会自动生成为 `org.kuikly.yebtdemo1.lib.network`。脚本会：
-
-1. 在 `lib/network/` 下生成 `build.gradle.kts`、`build.ohos.gradle.kts`（鸿蒙构建脚本）以及 `src/commonMain/kotlin/org/kuikly/yebtdemo1/lib/network/Logger.kt`；
-2. 在 `settings.gradle.kts` 末尾追加 `include(":lib:network")`；
-3. 在 `settings.ohos.gradle.kts` 末尾追加对应的 `include(...)` 和 `project(":lib:network").buildFileName = buildFileName`；
-4. 执行 `gradlew.bat projects` 做一次 Gradle 同步；
-5. 打印提醒：**还需手动在 `shared/build.gradle.kts` 和 `shared/build.ohos.gradle.kts` 的 commonMain 依赖中加入 `implementation(project(":lib:network"))`**，否则 shared 无法引用该模块。
-
-> 脚本带去重：模块已在 settings 中注册时不会重复写入；若 `lib/<模块名>` 目录已存在（例如之前卸载过但保留了文件），会直接复用原有文件，不会覆盖。
-
-### 卸载模块（选 2）
-
-仅把模块从 Gradle 中卸载，**不会删除任何文件**。输入模块名后需再输入 `Y` 确认；输入其他内容则取消，不做任何改动。确认后脚本会：
-
-1. 从两个 settings 文件中移除该模块的注册行；
-2. 保留 `lib/<模块名>` 目录及其中所有文件；
-3. 重新执行 Gradle 同步；
-4. 提醒手动删除 shared 两个构建文件中对应的 `implementation(project(":lib:<模块名>"))` 依赖。
-
-> 注意：脚本不会改动 `shared/` 下的构建文件。若卸载后仍保留该依赖，Gradle 同步会因找不到 `:lib:<模块名>` 而报错，需先手动移除依赖。
-
-> 之后想重新加载该模块，再次运行脚本选 1 并输入同名模块即可（目录已存在时不会覆盖文件）。鸿蒙端的同步仍需用 DevEco Studio 打开 `app/ohosApp` 完成。
 
 ### 两套 DSL
 
@@ -75,6 +42,17 @@ kuiklydemo/
 - **Compose DSL**：继承 `ComposeContainer`，在 `willInit()` 中调用 `setContent { ... }`（见 `HelloComposePage.kt`）。
 - 每个页面通过 `@Page("页面名")` 注册，宿主端按 `pageName` 打开对应页面。
 - 各端启动后默认进入 `router` 页，在输入框中输入 `HelloWorld` 或 `HelloCompose` 可体验两套 DSL 示例，输入 `network_test` 可体验网络请求示例。
+
+## 快速开始（第一次使用本模板）
+
+按下面的顺序做完即可跑通 Android 端，其它端见后续章节：
+
+1. **配置环境**：安装 JDK 17 并在 `gradle.properties` 中指定，详见「项目 JDK 设置」。
+2. **改项目名与包名**：双击根目录的 `一键改项目名与包名.bat`，按提示输入新的项目名、包名和应用显示名，详见「一键改项目名与包名」。
+3. 用 Android Studio / IntelliJ IDEA 打开工程**根目录**，等待 Gradle 同步完成。
+4. 工具栏选择 `androidApp` 运行配置并启动，默认进入 `router` 页，输入 `HelloWorld` 即可看到自研 DSL 示例。
+
+> 想先不改名字、仅体验模板，可跳过第 2 步，直接用模板默认的名字运行。
 
 ## 环境准备
 
@@ -91,6 +69,46 @@ kuiklydemo/
 | [DevEco Studio](https://developer.huawei.com/consumer/cn/deveco-studio/) | 鸿蒙宿主 | — |
 | [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/stable_backup.html) | 微信小程序调试 | — |
 | Node.js（自带 npm） | H5 / 小程序的 dev server | 仅 H5 / 小程序需要 |
+
+### 项目 JDK 设置
+
+1. 安装 JetBrains Runtime JDK 17，并记下它的安装路径：
+```shell
+# Windows（输出末尾的 \bin\java.exe 去掉即为 JDK 路径）
+where.exe java
+# macOS
+/usr/libexec/java_home
+```
+
+2. 指定 Gradle 使用的 JDK 17（`gradle.properties`）
+在 `gradle.properties` 中配置（替换 `<...>` 为你的实际路径；注意 properties 文件中 Windows 路径的反斜杠要写成两个，冒号前要加反斜杠转义）：
+```properties
+# Windows 示例
+org.gradle.java.home=C:\\Users\\<用户名>\\.jdks\\jbr-17.0.14
+# macOS 示例
+org.gradle.java.home=/Users/<用户名>/Library/Java/JavaVirtualMachines/jbr-17.0.14/Contents/Home
+```
+
+3. 设置 Gradle 下载源（`gradle/wrapper/gradle-wrapper.properties`）
+```properties
+# 官方
+distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-all.zip
+# 腾讯镜像（可选）
+distributionUrl=https\://mirrors.cloud.tencent.com/gradle/gradle-8.7-all.zip
+```
+
+4. Android SDK：首次用 Android Studio 打开工程根目录时会自动生成 `local.properties`（`sdk.dir`），无需手动修改。
+5. 鸿蒙端 JDK 配置
+在 `app/ohosApp/local.properties` 中配置（文件不存在则新建）。其中 `kuikly.projectPath` 是相对 `ohosApp` 目录、指向工程根目录的路径，宿主工程位于 `app/` 下时为 `../../`：
+```properties
+kuikly.projectPath=../../
+kuikly.moduleName=shared
+kuikly.ohosGradleSettings=settings.ohos.gradle.kts
+# macOS / Linux
+kuikly.javaHome=/Users/<用户名>/Library/Java/JavaVirtualMachines/jbr-17.0.14/Contents/Home
+# Windows
+kuikly.javaHome=C:\\Users\\<用户名>\\.jdks\\jbr-17.0.14
+```
 
 ### 安装 Xcode 命令行工具（macOS）
 
@@ -129,37 +147,40 @@ source ~/.zshrc
 brew install cocoapods
 ```
 
-### 修改项目配置
+## 一键改项目名与包名（Windows）
 
-1. 指定 Gradle 使用的 JDK 17（`gradle.properties`）
+工程根目录下提供了 `一键改项目名与包名.bat`（Windows 下双击运行）。正式使用前，用它把模板的**项目名**与**包名**一次性替换成你自己的。脚本会自动识别当前值——项目名取自 `settings.gradle.kts` 的 `rootProject.name`，包名取自 `app/androidApp/build.gradle.kts` 的 `applicationId`——所以无需手动填写旧值。
 
-先查看本机 JDK 路径：
-```shell
-# Windows
-where.exe java
-# 去掉末尾的 \bin\java.exe
+运行后按提示依次输入：
 
-# macOS
-/usr/libexec/java_home
-```
+| 输入项 | 说明 | 示例 |
+| --- | --- | --- |
+| New PROJECT name | 项目标识，只允许字母、数字、`_`、`-`、`.` | `myapp` |
+| New PACKAGE name | 点分 Java/Kotlin 包名，至少两段 | `org.kuikly.myapp` |
+| App display name | 应用显示名；直接回车则默认用首字母大写的项目名 | `Myapp` |
 
-在 `gradle.properties` 中配置（替换 `<...>` 为你的实际路径；注意 properties 文件中 Windows 路径的反斜杠要写成两个）：
-```properties
-# Windows 示例
-org.gradle.java.home=C:\\Users\\<用户名>\\.jdks\\jbr-17.0.14
-# macOS 示例
-org.gradle.java.home=/Users/<用户名>/Library/Java/JavaVirtualMachines/jbr-17.0.14/Contents/Home
-```
+脚本会先打印改动预览，确认无误后输入 `Y` 才写入；输入其它内容直接取消，不做任何改动。
 
-2. 设置 Gradle 下载源（`gradle/wrapper/gradle-wrapper.properties`）
-```properties
-# 官方
-distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-all.zip
-# 腾讯镜像（可选）
-distributionUrl=https\://mirrors.cloud.tencent.com/gradle/gradle-8.7-all.zip
-```
+### 脚本自动完成的事情（5 步）
 
-3. Android SDK：首次用 Android Studio 打开工程根目录时会自动生成 `local.properties`（`sdk.dir`），无需手动修改。
+1. **替换包名**：常规/鸿蒙的 Gradle 脚本（`app/androidApp`、`shared`、`lib/core`、`lib/network`、`server`）、鸿蒙 `AppScope/app.json5` 与 `runOhosApp.sh`、两个 `.bat` 脚本、`readme.md`，以及 6 处 Kotlin 源码目录（Android / shared / core / network / server main / server test）中所有 `.kt` 文件；`readme.md` 中点分与斜杠两种写法都会替换。
+2. **更新 iOS / macOS**：`app/macApp/macApp.xcodeproj/project.xcproj` 和 `app/iosApp/iosApp.xcodeproj/project.pbxproj` 中的包名占位符，以及组织名（`orgName` → 显示名）。
+3. **替换项目名**：`settings.gradle.kts`、`settings.ohos.gradle.kts`、鸿蒙 `oh-package.json5` / `build-profile.json5` / 三份 `string.json`、小程序 `dist/project.private.config.json` 和 `readme.md`；同时把鸿蒙 `AppScope` 中的显示名改成你输入的值。
+4. **重命名源码包目录**：按新包名移动上述 6 处源码目录下的包文件夹（目标目录已存在则跳过）。
+5. **重命名鸿蒙签名材料**：`app/ohosApp` 下的 `<项目名>.csr`、`.cer`、`.p12` 和 `<项目名>Debug.p7b` 文件。
+
+> 文本替换走 PowerShell 按字节读写，保留 UTF-8/BOM 编码；`.idea` 元数据不会改动，IDE 下次同步时会自动重新生成模块名。
+
+### 运行后仍需手动处理（脚本不会做）
+
+1. **鸿蒙签名**：`.p12` / `.cer` / `.p7b` 的签名内容仍绑定旧包名，需要在 DevEco Studio 中按新包名重新生成；同时修正 `app/ohosApp/build-profile.json5` 里原作者机器的绝对路径。
+2. **iOS / macOS 签名**：`CODE_SIGN_STYLE` 为 Automatic，真机发布需在 Xcode 中设置 `DEVELOPMENT_TEAM` 与签名证书。
+3. **Android 签名**：`app/androidApp/build.gradle.kts` 目前没有 `signingConfigs`，打 release 包需自行添加。
+4. **工程根目录文件夹名**：脚本改的是配置里的项目名，磁盘上的目录需要关闭窗口后在资源管理器里手动重命名，再用 IDE 重新打开。
+5. **清理旧产物**：执行 `gradlew.bat clean` 清掉编译缓存；`dist/` 和 `build/` 下已生成的 JS 脚本不会改动。
+6. 用 `git diff` 检查一遍再提交。
+
+> 脚本只需运行一次。改完名后再运行 `kuikly模块生成.bat`，生成的模块包名会自动使用新包名（改名脚本会同步更新 `kuikly*.bat` 中的包名）。
 
 ## 运行各端 App
 
@@ -193,23 +214,17 @@ pod install --repo-update
 
 ### 运行鸿蒙 App
 
-1. 用 DevEco Studio 打开 `app/ohosApp` 目录。
-2. 运行前先配置签名：File -> Project Structure -> Signing Configs（也可参考 `app/ohosApp/runOhosApp.sh` 中的提示）。
-3. 在 `app/ohosApp/local.properties` 中配置（文件不存在则新建；`kuikly.projectPath` 是相对 `ohosApp` 目录、指向仓库根的路径，宿主工程位于 `app/` 下时为 `../../`）：
-```properties
-kuikly.projectPath=../../
-kuikly.moduleName=shared
-kuikly.ohosGradleSettings=settings.ohos.gradle.kts
-# macOS / Linux
-kuikly.javaHome=/Users/<用户名>/Library/Java/JavaVirtualMachines/jbr-17.0.14/Contents/Home
-# Windows
-kuikly.javaHome=C:\\Users\\<用户名>\\.jdks\\jbr-17.0.14
-```
+1. 先用 DevEco Studio 打开 `app/ohosApp` 目录，等待项目 Sync 完成。
+2. 运行前先配置签名：File -> Project Structure -> Signing Configs（也可参考 `app/ohosApp/runOhosApp.sh` 中的提示）。  
+    具体签名步骤见 [华为开发者文档](https://developer.huawei.com/consumer/cn/doc/HMSCore-Guides/harmonyos-java-config-app-signing-0000001199536987)。
+3. 启动鸿蒙模拟器，或连接鸿蒙真机。
 4. 工具栏下拉框中选择 `ohosApp`，点击运行。
 
-> 也可执行 `./app/ohosApp/runOhosApp.sh`，但脚本内置 macOS 版 DevEco Studio 路径，运行前需先启动模拟器并完成签名。
+> 也可执行 `./app/ohosApp/runOhosApp.sh`，但脚本内置 macOS 版 DevEco Studio 路径，运行前需**先启动模拟器**并**完成签名**。
 
 ### 运行 H5 App
+
+> 全程建议开两个终端：一个常驻运行 dev server（第 2 步）和 webpack（第 5 步），另一个执行第 3、4 步的一次性 Gradle 命令。
 
 1. 安装 Node.js（自带 npm）。Windows 请从 nodejs.org 下载安装，macOS 也可执行 `brew install node`。然后安装项目依赖：
 ```shell
@@ -291,21 +306,36 @@ server 是独立的 JVM 模块，使用 Ktor 3.1.0 + Netty 引擎，通过 `impl
 
 测试页面位于 `shared` 的 `network_test`（`NetworkTestPage.kt`）。在 App 首页的路由页输入 `network_test` 打开，点击两段文字分别发起请求，页面会显示状态与返回的头像/昵称列表。
 
-#### H5 端出现 `NetworkError: Failed to fetch (statusCode=-1002)`
+## 使用脚本生成 / 卸载 lib 模块
 
-`-1002` 表示 **网络层失败**（`fetch` 被浏览器拒绝），先看地址，再看 CORS：
+工程根目录下提供了 `kuikly模块生成.bat`（Windows 下双击运行），用于快速创建参照 `lib/core` 结构的 Kuikly 模块，或将模块从 Gradle 中卸载（保留文件）。若已用 `一键改项目名与包名.bat` 改过名，生成的模块包名会自动使用新包名。运行后先选择操作：
 
-1. **地址是否正确（最常见）**：`10.0.2.2` 只在 Android 模拟器里指向宿主机。在 H5 / 浏览器里它指向别的机器（公司网络下还可能被网关拦截并 302 到登录页），必然 `Failed to fetch`。`NetworkApi` 现在按平台自动选地址，H5 用 `http://127.0.0.1:8080`，可用 `curl http://127.0.0.1:8080/api/profiles` 先验证服务端本身没问题；
-2. **CORS**：Kuikly H5 的 `NetworkModule` 内部用 `fetch(url, { mode: 'cors', credentials: 'include' })`，且 GET 也带 `Content-Type: application/json`，因此浏览器会先发 `OPTIONS` 预检。服务端已回显 `Origin`、返回 `Access-Control-Allow-Credentials: true` 并处理了预检，本地接口在 H5 可直接调试；公开 Mock 返回 `Access-Control-Allow-Origin: *`，与 `credentials: include` 不兼容，浏览器直接判失败；
-3. 公开 Mock 示例在 Android / iOS 等原生端可正常使用（原生端不走浏览器 CORS）。若一定要在 H5 请求公开 Mock，需要通过同源代理（如 whistle / nginx）转发后再用相对地址访问，不能从 Kuikly 的 `NetworkModule` 参数里关闭 `credentials`。
+```text
+1 = Add module                 （添加模块 / 重新加载）
+2 = Unload module (keep files) （从 Gradle 卸载，保留文件）
+```
 
-#### 安卓真机访问本地 Ktor
+### 添加模块（选 1）
 
-`127.0.0.1` 和 `10.0.2.2` 在真机上都指向手机自己，必须改用**电脑的局域网 IP**。本项目已在 `app/androidApp/.../KuiklyRenderActivity.kt` 中预留 `SERVER_BASE_URL` 常量，注入到页面参数 `serverBaseUrl`，`NetworkApi` 会优先使用它。把常量改成电脑当前的局域网 IP（可用 `ipconfig` 查看，例如 `http://192.168.1.10:8080`），模拟器测试时把它设为 `""`。
+只需输入模块名（如 `network`），包名会自动生成为 `org.kuikly.yebtdemo1.lib.network`。脚本会：
 
-前提：
+1. 在 `lib/network/` 下生成 `build.gradle.kts`、`build.ohos.gradle.kts`（鸿蒙构建脚本）以及 `src/commonMain/kotlin/org/kuikly/yebtdemo1/lib/network/Logger.kt`；
+2. 在 `settings.gradle.kts` 末尾追加 `include(":lib:network")`；
+3. 在 `settings.ohos.gradle.kts` 末尾追加对应的 `include(...)` 和 `project(":lib:network").buildFileName = buildFileName`；
+4. 执行 `gradlew.bat projects` 做一次 Gradle 同步；
+5. 打印提醒：**还需手动在 `shared/build.gradle.kts` 和 `shared/build.ohos.gradle.kts` 的 commonMain 依赖中加入 `implementation(project(":lib:network"))`**，否则 shared 无法引用该模块。
 
-1. 手机和电脑在同一局域网（公司网络若有 AP 隔离，可用手机热点让电脑连入）；
-2. Ktor 已绑定 `0.0.0.0:8080`（`Application.kt` 中已配置），Windows 防火墙允许 8080 入站；
-3. 先用手机浏览器打开 `http://<电脑IP>:8080/`，看到 `Hello Ktor!` 后再测 App；
-4. AndroidManifest 已配置 `networkSecurityConfig`，允许明文 HTTP（`targetSdk 34` 下必须）。
+> 脚本带去重：模块已在 settings 中注册时不会重复写入；若 `lib/<模块名>` 目录已存在（例如之前卸载过但保留了文件），会直接复用原有文件，不会覆盖。
+
+### 卸载模块（选 2）
+
+仅把模块从 Gradle 中卸载，**不会删除任何文件**。输入模块名后需再输入 `Y` 确认；输入其他内容则取消，不做任何改动。确认后脚本会：
+
+1. 从两个 settings 文件中移除该模块的注册行；
+2. 保留 `lib/<模块名>` 目录及其中所有文件；
+3. 重新执行 Gradle 同步；
+4. 提醒手动删除 shared 两个构建文件中对应的 `implementation(project(":lib:<模块名>"))` 依赖。
+
+> 注意：脚本不会改动 `shared/` 下的构建文件。若卸载后仍保留该依赖，Gradle 同步会因找不到 `:lib:<模块名>` 而报错，需先手动移除依赖。
+
+> 之后想重新加载该模块，再次运行脚本选 1 并输入同名模块即可（目录已存在时不会覆盖文件）。鸿蒙端的同步仍需用 DevEco Studio 打开 `app/ohosApp` 完成。
