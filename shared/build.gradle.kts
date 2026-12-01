@@ -68,6 +68,7 @@ kotlin {
             // Kuikly Compose DSL（与自研 DSL 共存，按页面粒度使用）
             implementation("com.tencent.kuikly-open:compose:${Version.getKuiklyVersion()}")
             implementation(project(":lib:core"))
+            implementation(project(":lib:network"))
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

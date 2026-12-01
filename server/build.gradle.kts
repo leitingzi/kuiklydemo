@@ -6,13 +6,15 @@ plugins {
 }
 
 dependencies {
+    implementation("ch.qos.logback:logback-classic:1.5.6")
+
     implementation("io.ktor:ktor-server-core:$ktorVersion")
     implementation("io.ktor:ktor-server-netty:$ktorVersion")
     implementation("io.ktor:ktor-server-content-negotiation:$ktorVersion")
     implementation("io.ktor:ktor-serialization-kotlinx-json:$ktorVersion")
-    
-    implementation("ch.qos.logback:logback-classic:1.5.6")
-    
+    // ktor 只把 serialization-json 暴露为 runtime，示例接口需要用到 JsonObject 构建 JSON
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0")
+
     implementation(project(":lib:core"))
 
     // 白盒测试：用 testApplication 直接装载 Application.module()

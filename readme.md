@@ -14,7 +14,8 @@ kuiklydemo/
 │       ├── RouterPage.kt            # 路由入口页 @Page("router")，输入 pageName 跳转
 │       └── pages/
 │           ├── HelloWorldPage.kt    # Kuikly 自研 DSL 示例 @Page("HelloWorld")
-│           └── HelloComposePage.kt  # Compose DSL 示例 @Page("HelloCompose")
+│           ├── HelloComposePage.kt  # Compose DSL 示例 @Page("HelloCompose")
+│           └── NetworkTestPage.kt   # 网络请求示例 @Page("network_test")
 ├── app/                             # 各平台宿主工程
 │   ├── androidApp/                  # Android
 │   ├── iosApp/                      # iOS（CocoaPods）
@@ -23,6 +24,7 @@ kuiklydemo/
 │   ├── h5App/                       # H5（Kotlin/JS + webpack）
 │   └── miniApp/                     # 微信小程序（Kotlin/JS）
 ├── lib/core/                        # 公共基础库（Logger 等，含 JVM target 供服务端复用）
+├── lib/network/                     # 网络请求封装（NetworkApi，Kuikly NetworkModule GET 示例）
 ├── server/                          # Ktor 服务端（JVM / Netty）
 │   └── src/
 │       ├── main/kotlin/.../Application.kt        # 服务入口与路由
@@ -72,7 +74,7 @@ kuiklydemo/
 - **自研 DSL**：继承 `Pager`，重写 `body(): ViewBuilder`，用 `Text { attr { ... } }` 方式声明 UI（见 `HelloWorldPage.kt`）。
 - **Compose DSL**：继承 `ComposeContainer`，在 `willInit()` 中调用 `setContent { ... }`（见 `HelloComposePage.kt`）。
 - 每个页面通过 `@Page("页面名")` 注册，宿主端按 `pageName` 打开对应页面。
-- 各端启动后默认进入 `router` 页，在输入框中分别输入 `HelloWorld` 或 `HelloCompose` 即可体验两套 DSL 示例。
+- 各端启动后默认进入 `router` 页，在输入框中输入 `HelloWorld` 或 `HelloCompose` 可体验两套 DSL 示例，输入 `network_test` 可体验网络请求示例。
 
 ## 环境准备
 
@@ -162,7 +164,7 @@ distributionUrl=https\://mirrors.cloud.tencent.com/gradle/gradle-8.7-all.zip
 ## 运行各端 App
 
 > 常规平台用 Android Studio / IntelliJ IDEA 打开工程**根目录**；鸿蒙 App 用 DevEco Studio 单独打开 `app/ohosApp` 目录。
-> 各端启动后默认进入 `router` 页，输入 `HelloWorld` 或 `HelloCompose` 可查看两套 DSL 示例。
+> 各端启动后默认进入 `router` 页，输入 `HelloWorld` 或 `HelloCompose` 可查看两套 DSL 示例，输入 `network_test` 可查看网络请求示例。
 
 ### 运行 Android App
 
@@ -271,8 +273,30 @@ server 是独立的 JVM 模块，使用 Ktor 3.1.0 + Netty 引擎，通过 `impl
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/` | 启动提示文本 |
+| GET | `/api/profiles` | 网络示例接口，返回 `{ "source": "...", "dataList": [{ "name", "avatar" }] }`，支持 `?source=xxx` 参数 |
 
 3. 运行白盒测试
 ```shell
 ./gradlew :server:test
 ```
+
+### Network GET 示例
+
+`lib/network` 中的 `NetworkApi` 用 Kuikly `NetworkModule.requestGet` 演示了文档中的 GET 用法，解析 `dataList` 为 `Profile` 列表：
+
+- `requestDemoProfiles`：请求官方文档使用的公开 Mock 地址；
+- `requestServerProfiles`：请求上面的本地 Ktor `GET /api/profiles`，默认地址为 `http://10.0.2.2:8080`（Android 模拟器访问宿主机），浏览器/iOS 模拟器可自行传入 `http://localhost:8080`。
+
+测试页面位于 `shared` 的 `network_test`（`NetworkTestPage.kt`）。在 App 首页的路由页输入 `network_test` 打开，点击两段文字分别发起请求，页面会显示状态与返回的头像/昵称列表。
+
+#### H5 端出现 `NetworkError: Failed to fetch (statusCode=-1002)`
+
+这是 CORS 问题，不是 Kotlin 代码问题：Kuikly H5 的 `NetworkModule` 内部用 `fetch(url, { mode: 'cors', credentials: 'include' })` 发请求，并且 GET 也会带 `Content-Type: application/json`，因此浏览器会先发 `OPTIONS` 预检。预检/响应要求 `Access-Control-Allow-Origin` 回显具体来源且 `Access-Control-Allow-Credentials: true`；公开 Mock 返回的是 `Access-Control-Allow-Origin: *`，与 `credentials: include` 不兼容，浏览器直接判失败，Kuikly 将其映射为 `NetworkError` / `-1002`。
+
+处理方式：
+
+1. H5 端用第 2 个按钮测试本地 Ktor 接口。服务端已回显 `Origin`、返回 `Access-Control-Allow-Credentials: true`，并处理了 `OPTIONS` 预检，可直接在 H5 调试；
+2. 公开 Mock 示例在 Android / iOS 等原生端可正常使用（原生端不走浏览器 CORS）；
+3. 若一定要在 H5 请求公开 Mock，需要通过同源代理（如 whistle / nginx）转发后再用相对地址访问，不能从 Kuikly 的 `NetworkModule` 参数里关闭 `credentials`。
+
+> 真机测试时请把 `baseUrl` 改成电脑在局域网中的 IP。

@@ -17,6 +17,16 @@ kotlin {
         binaries.executable()
     }
 
+    sourceSets {
+        androidMain.dependencies {
+            compileOnly("com.tencent.kuikly-open:core-render-android:${Version.getKuiklyVersion()}")
+        }
+        commonMain.dependencies {
+            implementation(project(":lib:core"))
+            implementation("com.tencent.kuikly-open:core:${Version.getKuiklyVersion()}")
+        }
+    }
+
     iosX64()
     iosArm64()
     iosSimulatorArm64()

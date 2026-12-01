@@ -14,6 +14,20 @@ kotlin {
     }
 
     ohosArm64()
+
+    sourceSets {
+        val androidMain by getting {
+            dependencies {
+                compileOnly("com.tencent.kuikly-open:core-render-android:${Version.getKuiklyOhosVersion()}")
+            }
+        }
+        val commonMain by getting {
+            dependencies {
+                mplementation(project(":lib:core"))
+                implementation("com.tencent.kuikly-open:core:${Version.getKuiklyOhosVersion()}")
+            }
+        }
+    }
 }
 
 android {
