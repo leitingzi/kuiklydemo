@@ -285,18 +285,25 @@ server 是独立的 JVM 模块，使用 Ktor 3.1.0 + Netty 引擎，通过 `impl
 `lib/network` 中的 `NetworkApi` 用 Kuikly `NetworkModule.requestGet` 演示了文档中的 GET 用法，解析 `dataList` 为 `Profile` 列表：
 
 - `requestDemoProfiles`：请求官方文档使用的公开 Mock 地址；
-- `requestServerProfiles`：请求上面的本地 Ktor `GET /api/profiles`，默认地址为 `http://10.0.2.2:8080`（Android 模拟器访问宿主机），浏览器/iOS 模拟器可自行传入 `http://localhost:8080`。
+- `requestServerProfiles`：请求上面的本地 Ktor `GET /api/profiles`，默认地址按平台自动选择：Android 模拟器用 `http://10.0.2.2:8080`（模拟器访问宿主机），H5 / iOS 模拟器用 `http://127.0.0.1:8080`。真机无法通过这两个地址访问电脑，需由宿主注入页面参数 `pageData.param.serverBaseUrl = "http://<电脑局域网IP>:8080"`，或调用时显式传入 `baseUrl`。
 
 测试页面位于 `shared` 的 `network_test`（`NetworkTestPage.kt`）。在 App 首页的路由页输入 `network_test` 打开，点击两段文字分别发起请求，页面会显示状态与返回的头像/昵称列表。
 
 #### H5 端出现 `NetworkError: Failed to fetch (statusCode=-1002)`
 
-这是 CORS 问题，不是 Kotlin 代码问题：Kuikly H5 的 `NetworkModule` 内部用 `fetch(url, { mode: 'cors', credentials: 'include' })` 发请求，并且 GET 也会带 `Content-Type: application/json`，因此浏览器会先发 `OPTIONS` 预检。预检/响应要求 `Access-Control-Allow-Origin` 回显具体来源且 `Access-Control-Allow-Credentials: true`；公开 Mock 返回的是 `Access-Control-Allow-Origin: *`，与 `credentials: include` 不兼容，浏览器直接判失败，Kuikly 将其映射为 `NetworkError` / `-1002`。
+`-1002` 表示 **网络层失败**（`fetch` 被浏览器拒绝），先看地址，再看 CORS：
 
-处理方式：
+1. **地址是否正确（最常见）**：`10.0.2.2` 只在 Android 模拟器里指向宿主机。在 H5 / 浏览器里它指向别的机器（公司网络下还可能被网关拦截并 302 到登录页），必然 `Failed to fetch`。`NetworkApi` 现在按平台自动选地址，H5 用 `http://127.0.0.1:8080`，可用 `curl http://127.0.0.1:8080/api/profiles` 先验证服务端本身没问题；
+2. **CORS**：Kuikly H5 的 `NetworkModule` 内部用 `fetch(url, { mode: 'cors', credentials: 'include' })`，且 GET 也带 `Content-Type: application/json`，因此浏览器会先发 `OPTIONS` 预检。服务端已回显 `Origin`、返回 `Access-Control-Allow-Credentials: true` 并处理了预检，本地接口在 H5 可直接调试；公开 Mock 返回 `Access-Control-Allow-Origin: *`，与 `credentials: include` 不兼容，浏览器直接判失败；
+3. 公开 Mock 示例在 Android / iOS 等原生端可正常使用（原生端不走浏览器 CORS）。若一定要在 H5 请求公开 Mock，需要通过同源代理（如 whistle / nginx）转发后再用相对地址访问，不能从 Kuikly 的 `NetworkModule` 参数里关闭 `credentials`。
 
-1. H5 端用第 2 个按钮测试本地 Ktor 接口。服务端已回显 `Origin`、返回 `Access-Control-Allow-Credentials: true`，并处理了 `OPTIONS` 预检，可直接在 H5 调试；
-2. 公开 Mock 示例在 Android / iOS 等原生端可正常使用（原生端不走浏览器 CORS）；
-3. 若一定要在 H5 请求公开 Mock，需要通过同源代理（如 whistle / nginx）转发后再用相对地址访问，不能从 Kuikly 的 `NetworkModule` 参数里关闭 `credentials`。
+#### 安卓真机访问本地 Ktor
 
-> 真机测试时请把 `baseUrl` 改成电脑在局域网中的 IP。
+`127.0.0.1` 和 `10.0.2.2` 在真机上都指向手机自己，必须改用**电脑的局域网 IP**。本项目已在 `app/androidApp/.../KuiklyRenderActivity.kt` 中预留 `SERVER_BASE_URL` 常量，注入到页面参数 `serverBaseUrl`，`NetworkApi` 会优先使用它。把常量改成电脑当前的局域网 IP（可用 `ipconfig` 查看，例如 `http://192.168.1.10:8080`），模拟器测试时把它设为 `""`。
+
+前提：
+
+1. 手机和电脑在同一局域网（公司网络若有 AP 隔离，可用手机热点让电脑连入）；
+2. Ktor 已绑定 `0.0.0.0:8080`（`Application.kt` 中已配置），Windows 防火墙允许 8080 入站；
+3. 先用手机浏览器打开 `http://<电脑IP>:8080/`，看到 `Hello Ktor!` 后再测 App；
+4. AndroidManifest 已配置 `networkSecurityConfig`，允许明文 HTTP（`targetSdk 34` 下必须）。

@@ -16,10 +16,26 @@ object NetworkApi {
     /** 官方文档 DevGuide/network.html 中使用的公开 Mock 接口 */
     const val DEMO_URL = "https://11006487-ff05-41ed-98bd-200377b92859.mock.pstmn.io/NetworkModule"
 
-    /** 本地 Ktor 服务地址；Android 模拟器访问宿主机需要用 10.0.2.2 */
-    const val DEFAULT_SERVER_BASE_URL = "http://10.0.2.2:8080"
+    /** Android 模拟器访问宿主机需要用 10.0.2.2 */
+    const val ANDROID_EMULATOR_SERVER_BASE_URL = "http://10.0.2.2:8080"
+
+    /** H5 / iOS 模拟器等与宿主机共享网络的平台用 127.0.0.1 */
+    const val LOCAL_SERVER_BASE_URL = "http://127.0.0.1:8080"
 
     private const val PROFILES_PATH = "/api/profiles"
+
+    /**
+     * 按平台选择默认地址：Android 模拟器走 10.0.2.2，其余平台走 127.0.0.1。
+     * 真机可通过页面参数 pageData.param.serverBaseUrl 注入电脑局域网地址，
+     * 例如 http://192.168.1.10:8080，无需改动 commonMain 代码。
+     */
+    private fun defaultServerBaseUrl(pager: Pager): String {
+        val overridden = pager.pageData.params.optString(PARAM_SERVER_BASE_URL, "")
+        if (overridden.isNotBlank()) return overridden
+        return if (pager.pageData.isAndroid) ANDROID_EMULATOR_SERVER_BASE_URL else LOCAL_SERVER_BASE_URL
+    }
+
+    private const val PARAM_SERVER_BASE_URL = "serverBaseUrl"
 
     /**
      * 示例一：请求公开 Mock 接口，数据结构为 { dataList: [{ name, avatar }] }
@@ -31,11 +47,12 @@ object NetworkApi {
     /**
      * 示例二：请求本地 Ktor 服务的 GET /api/profiles。
      *
-     * @param baseUrl 例如模拟器用 http://10.0.2.2:8080，浏览器/iOS 模拟器可用 http://localhost:8080
+     * @param baseUrl 默认按平台自动选择：Android 模拟器用 http://10.0.2.2:8080，
+     *                H5 / iOS 模拟器用 http://127.0.0.1:8080；真机可传入电脑的局域网 IP
      */
     fun requestServerProfiles(
         pager: Pager,
-        baseUrl: String = DEFAULT_SERVER_BASE_URL,
+        baseUrl: String = defaultServerBaseUrl(pager),
         callback: (ProfileResult) -> Unit
     ) {
         requestProfiles(
@@ -56,7 +73,7 @@ object NetworkApi {
         module.requestGet(url = url, param = param) { data, success, errorMsg, response ->
             if (!success) {
                 val msg = errorMsg.ifEmpty { "请求失败" }
-                val result = ProfileResult.Failure(msg, response.statusCode)
+                val result = ProfileResult.Failure(msg, response.statusCode, url)
                 callback(result)
                 return@requestGet
             }

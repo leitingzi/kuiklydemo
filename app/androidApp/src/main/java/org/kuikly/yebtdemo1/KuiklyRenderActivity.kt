@@ -90,6 +90,10 @@ class KuiklyRenderActivity : AppCompatActivity(), KuiklyRenderViewBaseDelegatorD
     private fun createPageData(): Map<String, Any> {
         val param = argsToMap()
         param["appId"] = 1
+        // 真机测试：改成运行 Ktor 的电脑在局域网中的 IP；模拟器请留空（默认 10.0.2.2）
+        if (SERVER_BASE_URL.isNotBlank()) {
+            param["serverBaseUrl"] = SERVER_BASE_URL
+        }
         return param
     }
 
@@ -114,6 +118,9 @@ class KuiklyRenderActivity : AppCompatActivity(), KuiklyRenderViewBaseDelegatorD
 
         private const val KEY_PAGE_NAME = "pageName"
         private const val KEY_PAGE_DATA = "pageData"
+
+        /** 真机访问电脑上的 Ktor：改成电脑的局域网 IP；模拟器测试时置为空字符串 */
+        private const val SERVER_BASE_URL = "http://10.24.87.68:8080"
 
         init {
             initKuiklyAdapter()

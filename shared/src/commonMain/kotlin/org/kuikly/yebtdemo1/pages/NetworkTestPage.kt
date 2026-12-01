@@ -125,7 +125,8 @@ internal class NetworkTestPage : BasePager() {
                 status = "成功：${result.profiles.size} 条数据"
             }
             is ProfileResult.Failure -> {
-                status = "失败：${result.message}（statusCode=${result.statusCode}）"
+                val urlInfo = result.url?.let { " url=$it" } ?: ""
+                status = "失败：${result.message}（statusCode=${result.statusCode}）$urlInfo"
             }
         }
     }
