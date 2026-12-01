@@ -198,6 +198,8 @@ pod install --repo-update
 3. 在 `app/ohosApp/local.properties` 中配置（文件不存在则新建；`kuikly.projectPath` 是相对 `ohosApp` 目录、指向仓库根的路径，宿主工程位于 `app/` 下时为 `../../`）：
 ```properties
 kuikly.projectPath=../../
+kuikly.moduleName=shared
+kuikly.ohosGradleSettings=settings.ohos.gradle.kts
 # macOS / Linux
 kuikly.javaHome=/Users/<用户名>/Library/Java/JavaVirtualMachines/jbr-17.0.14/Contents/Home
 # Windows
