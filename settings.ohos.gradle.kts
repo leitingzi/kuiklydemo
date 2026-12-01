@@ -32,3 +32,6 @@ project(":shared").buildFileName = buildFileName
 
 include(":lib:core")
 project(":lib:core").buildFileName = buildFileName
+
+include(":lib:network")
+project(":lib:network").buildFileName = buildFileName

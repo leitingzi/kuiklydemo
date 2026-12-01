@@ -32,3 +32,5 @@ include(":app:miniApp")
 include(":shared")
 include(":server")
 include(":lib:core")
+
+include(":lib:network")

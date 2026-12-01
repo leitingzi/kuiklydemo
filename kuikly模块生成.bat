@@ -19,7 +19,7 @@ echo   Project root: %ROOT%
 echo ============================================================
 echo.
 echo   1 = Add module
-echo   2 = Remove module
+echo   2 = Unload module (keep files)
 echo.
 set /p "ACTION=Choose 1 or 2: "
 if "%ACTION%"=="1" goto :add
@@ -49,9 +49,9 @@ goto :fail
 :module_ok
 set "PACKAGE=org.kuikly.yebtdemo1.lib.%MODULE%"
 set "MODDIR=%ROOT%\lib\%MODULE%"
-if exist "%MODDIR%" goto :err_exists
 set "PKGPATH=%PACKAGE:.=\%"
 set "SRCDIR=%MODDIR%\src\commonMain\kotlin\%PKGPATH%"
+if exist "%MODDIR%" goto :reuse_module
 
 echo.
 echo [1/4] Creating module directory...
@@ -167,7 +167,13 @@ rem ---- Logger.kt starter source (same API style as lib/core) ----
 >> "%SRCDIR%\Logger.kt" echo %I8%}
 >> "%SRCDIR%\Logger.kt" echo %I4%}
 >> "%SRCDIR%\Logger.kt" echo }
+goto :register_module
 
+:reuse_module
+echo.
+echo Module directory already exists - reusing existing files (nothing overwritten).
+
+:register_module
 echo [3/4] Registering module in settings files...
 
 rem ---- settings.gradle.kts (skip if already registered) ----
@@ -203,11 +209,11 @@ pause
 exit /b 0
 
 rem ============================================================
-rem  REMOVE MODULE
+rem  UNLOAD MODULE (keep files on disk)
 rem ============================================================
 :remove
 echo.
-set /p "MODULE=Enter module name to remove (e.g. network): "
+set /p "MODULE=Enter module name to unload (e.g. network): "
 if "%MODULE%"=="" goto :err_empty_rm
 set "T=%MODULE%"
 if not "%T:\=%"=="%T%" goto :err_bad_rm
@@ -233,14 +239,14 @@ if not errorlevel 1 set "FOUND=1"
 if not defined FOUND goto :err_not_found
 
 echo.
-echo About to remove module '%MODULE%':
-echo   - delete directory: %MODDIR%
+echo About to unload module '%MODULE%' from Gradle:
 echo   - remove entries from settings.gradle.kts and settings.ohos.gradle.kts
+echo   - keep module files in: %MODDIR%
 echo.
-set /p "CONFIRM=Type Y to confirm removal: "
+set /p "CONFIRM=Type Y to confirm: "
 if /I not "%CONFIRM%"=="Y" goto :cancelled
 
-echo [1/3] Removing entries from settings files...
+echo [1/2] Removing entries from settings files...
 findstr /V /C:":lib:%MODULE%" "%ROOT%\settings.gradle.kts" > "%ROOT%\settings.gradle.kts.tmp"
 if errorlevel 1 goto :err_filter
 move /Y "%ROOT%\settings.gradle.kts.tmp" "%ROOT%\settings.gradle.kts" >nul
@@ -248,14 +254,11 @@ findstr /V /C:":lib:%MODULE%" "%ROOT%\settings.ohos.gradle.kts" > "%ROOT%\settin
 if errorlevel 1 goto :err_filter
 move /Y "%ROOT%\settings.ohos.gradle.kts.tmp" "%ROOT%\settings.ohos.gradle.kts" >nul
 
-echo [2/3] Deleting module directory...
-if exist "%MODDIR%" rd /s /q "%MODDIR%"
-
-echo [3/3] Running Gradle sync...
+echo [2/2] Running Gradle sync...
 call :sync
 
 echo.
-echo Module '%MODULE%' removed.
+echo Module '%MODULE%' unloaded from Gradle. Files are kept in %MODDIR%.
 echo.
 echo [Reminder] Also remove this dependency from the shared module:
 echo   implementation(project(":lib:%MODULE%"))
@@ -270,7 +273,7 @@ goto :fail
 echo [ERROR] Failed to rewrite settings files.
 goto :fail
 :cancelled
-echo Removal cancelled. Nothing changed.
+echo Unload cancelled. Nothing changed.
 pause
 exit /b 0
 
@@ -291,9 +294,6 @@ echo [OK] Gradle sync completed.
 :sync_end
 goto :eof
 
-:err_exists
-echo [ERROR] Module directory already exists: %MODDIR%
-goto :fail
 :err_mkdir
 echo [ERROR] Failed to create directory: %SRCDIR%
 goto :fail

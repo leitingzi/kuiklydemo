@@ -33,11 +33,11 @@ kuiklydemo/
 
 ## 使用脚本生成 / 卸载 lib 模块
 
-工程根目录下提供了 `kuikly模块生成.bat`（Windows 下双击运行），用于快速创建或删除一个参照 `lib/core` 结构的 Kuikly 模块。运行后先选择操作：
+工程根目录下提供了 `kuikly模块生成.bat`（Windows 下双击运行），用于快速创建参照 `lib/core` 结构的 Kuikly 模块，或将模块从 Gradle 中卸载（保留文件）。运行后先选择操作：
 
 ```text
-1 = Add module    （添加模块）
-2 = Remove module （卸载模块）
+1 = Add module                 （添加模块 / 重新加载）
+2 = Unload module (keep files) （从 Gradle 卸载，保留文件）
 ```
 
 ### 添加模块（选 1）
@@ -50,18 +50,20 @@ kuiklydemo/
 4. 执行 `gradlew.bat projects` 做一次 Gradle 同步；
 5. 打印提醒：**还需手动在 `shared/build.gradle.kts` 和 `shared/build.ohos.gradle.kts` 的 commonMain 依赖中加入 `implementation(project(":lib:network"))`**，否则 shared 无法引用该模块。
 
-> 脚本带去重：模块已存在或已在 settings 中注册时不会重复写入。
+> 脚本带去重：模块已在 settings 中注册时不会重复写入；若 `lib/<模块名>` 目录已存在（例如之前卸载过但保留了文件），会直接复用原有文件，不会覆盖。
 
 ### 卸载模块（选 2）
 
-输入模块名后需再输入 `Y` 确认；输入其他内容则取消，不做任何改动。确认后脚本会：
+仅把模块从 Gradle 中卸载，**不会删除任何文件**。输入模块名后需再输入 `Y` 确认；输入其他内容则取消，不做任何改动。确认后脚本会：
 
 1. 从两个 settings 文件中移除该模块的注册行；
-2. 删除 `lib/<模块名>` 目录；
+2. 保留 `lib/<模块名>` 目录及其中所有文件；
 3. 重新执行 Gradle 同步；
 4. 提醒手动删除 shared 两个构建文件中对应的 `implementation(project(":lib:<模块名>"))` 依赖。
 
-> 注意：删除目录不可撤销，请确认模块内没有未提交的代码后再执行。鸿蒙端的同步仍需用 DevEco Studio 打开 `app/ohosApp` 完成。
+> 注意：脚本不会改动 `shared/` 下的构建文件。若卸载后仍保留该依赖，Gradle 同步会因找不到 `:lib:<模块名>` 而报错，需先手动移除依赖。
+
+> 之后想重新加载该模块，再次运行脚本选 1 并输入同名模块即可（目录已存在时不会覆盖文件）。鸿蒙端的同步仍需用 DevEco Studio 打开 `app/ohosApp` 完成。
 
 ### 两套 DSL
 
