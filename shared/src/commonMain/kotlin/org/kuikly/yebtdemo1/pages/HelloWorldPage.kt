@@ -1,10 +1,14 @@
 package org.kuikly.yebtdemo1.pages
 
 import com.tencent.kuikly.core.annotations.Page
+import com.tencent.kuikly.core.base.Color
 import com.tencent.kuikly.core.base.ViewBuilder
+import com.tencent.kuikly.core.module.RouterModule
+import com.tencent.kuikly.core.nvi.serialization.json.JSONObject
 import com.tencent.kuikly.core.pager.Pager
 import com.tencent.kuikly.core.views.Image
 import com.tencent.kuikly.core.views.Text
+import com.tencent.kuikly.core.views.compose.Button
 import org.kuikly.yebtdemo1.lib.core.Logger
 import org.kuikly.yebtdemo1.model.ScreenSize
 
@@ -24,6 +28,8 @@ class HelloWorldPage: Pager() {
     }
 
     override fun body(): ViewBuilder = {
+        val ctx = this
+
         attr {
             allCenter()
         }
@@ -38,6 +44,26 @@ class HelloWorldPage: Pager() {
             event {
                 click { clickParams ->
                     Logger.log { "click: $clickParams" }
+                }
+            }
+        }
+
+        Button {
+            attr {
+                titleAttr {
+                    text("to Compose Page")
+                    color(Color(0xFF00CED1))
+                }
+                size(width = 90f, height = 40f)
+            }
+
+            event {
+                click { clickParams ->
+                    val module = ctx.getModule<RouterModule>(RouterModule.MODULE_NAME)
+                    val jsonObject = JSONObject().apply {
+                        put("fromHelloWorldPage", "hi")
+                    }
+                    module?.openPage("HelloCompose", jsonObject)
                 }
             }
         }

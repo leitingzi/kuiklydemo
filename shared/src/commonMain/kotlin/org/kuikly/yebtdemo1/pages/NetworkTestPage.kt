@@ -12,8 +12,8 @@ import com.tencent.kuikly.core.views.Text
 import com.tencent.kuikly.core.views.View
 import org.kuikly.yebtdemo1.RouterNavBar
 import org.kuikly.yebtdemo1.base.BasePager
-import org.kuikly.yebtdemo1.lib.network.NetworkApi
 import org.kuikly.yebtdemo1.lib.core.Profile
+import org.kuikly.yebtdemo1.lib.network.NetworkApi
 import org.kuikly.yebtdemo1.lib.network.ProfileResult
 
 @Page("network_test")

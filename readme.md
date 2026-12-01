@@ -11,6 +11,9 @@
 
 ```
 kuiklydemo/
+├── .codebuddy/                      # CodeBuddy AI 赋能配置（规则 + 技能，详见「CodeBuddy AI 赋能」）
+│   ├── rules/                       # 项目级 AI 规则（Kuikly 自研 DSL / Compose DSL）
+│   └── skills/                      # Kuikly 开发技能库（13 个 skill）
 ├── shared/                          # 业务共享代码（commonMain）
 │   └── src/commonMain/kotlin/org/kuikly/yebtdemo1/
 │       ├── RouterPage.kt            # 路由入口页 @Page("router")，输入 pageName 跳转
@@ -42,6 +45,48 @@ kuiklydemo/
 - **Compose DSL**：继承 `ComposeContainer`，在 `willInit()` 中调用 `setContent { ... }`（见 `HelloComposePage.kt`）。
 - 每个页面通过 `@Page("页面名")` 注册，宿主端按 `pageName` 打开对应页面。
 - 各端启动后默认进入 `router` 页，在输入框中输入 `HelloWorld` 或 `HelloCompose` 可体验两套 DSL 示例，输入 `network_test` 可体验网络请求示例。
+
+## CodeBuddy AI 赋能
+
+本项目已内置 [CodeBuddy](https://www.codebuddy.cn/) 的 AI 开发配置，全部收敛在工程根目录的 `.codebuddy/` 下。用 CodeBuddy 打开工程后，它会自动读取这些规则与技能，在编写 Kuikly 代码时提供符合本项目技术栈的规范约束和领域知识，减少重复沟通与 API 误用。
+
+### 组成
+
+- **规则（rules）**：项目级编码规范，自动生效，约束 AI 生成的代码风格与用法。
+- **技能（skills）**：按需加载的领域知识包，覆盖 Kuikly 开发的常见场景，AI 会在相关任务中自动匹配并调用。
+
+### 内置规则
+
+| 规则文件 | 说明 |
+| --- | --- |
+| `rules/kuiklyDSL.mdc` | Kuikly 自研 DSL（`attr { }` / `event { }` 语法）编码规范 |
+| `rules/kuiklyComposeDSL.mdc` | Kuikly Compose DSL 编码规范 |
+
+### 内置技能
+
+| 技能 | 用途 |
+| --- | --- |
+| `kuikly-ui-framework` | 传统 Kuikly DSL 组件（View / Text / List / Image 等）与系统模块（Router / Network / SP 等）的正确用法、import 与示例 |
+| `kuikly-compose-ui-framework` | Kuikly Compose DSL 的组件、Modifier、动画、状态管理、导航、ViewModel 等 API 用法与示例 |
+| `kuikly-compose-interop-dsl` | 在 Compose DSL 页面中嵌入 Kuikly DSL 组件、封装原生 View、调用 Kuikly Module |
+| `kuikly-animation` | 声明式与命令式动画：transform / opacity / backgroundColor / frame 等属性动画及编排、取消 |
+| `kuikly-reactive-observer` | `observable` / `observableList` 与 `vfor` / `vif` / `vbind` 等指令的响应式更新与排查 |
+| `kuikly-network-and-json` | `NetworkModule` 网络请求与 `JSONObject` / `JSONArray` 数据处理、二进制上传下载 |
+| `kuikly-assets-resource` | assets 资源目录规范、各平台打包配置与 `ImageUri` 加载 |
+| `kuikly-coroutines-threading` | 协程与多线程：内建 / kotlinx / kuiklyx 协程、线程切换与回到 Kuikly 线程更新 UI |
+| `kuikly-visibility-exposure` | `didAppear` / `didDisappear` 等可见性事件，曝光上报与列表项曝光统计 |
+| `kuikly-expand-view` | 自定义 UI 组件：Kuikly 侧定义与各平台 Native 侧实现 |
+| `kuikly-expand-api` | 自定义 Module 扩展原生 API：Kuikly 侧定义、注册与各平台 Native 侧实现 |
+| `kuikly-multi-module-config` | 创建 Kuikly 子模块、多模块配置与 `KuiklyCoreEntry` 入口冲突处理 |
+| `kuikly-recomposition-analyzer` | 基于 Recomposition Profiler 日志分析 Compose DSL 重组性能问题（重组 / 卡顿分析） |
+
+### 使用方式
+
+1. 用 CodeBuddy 打开工程**根目录**，确认 `.codebuddy/` 下的规则与技能已加载。
+2. 用自然语言直接描述需求，例如「用自研 DSL 写一个带下拉刷新的列表页」「给这个页面加一个淡入动画」「分析这份重组报告的性能问题」。
+3. AI 会自动选用对应规则与技能，生成符合本项目结构（`shared` 业务层、`lib` 模块、各端宿主）的代码。
+
+> 这些配置只影响 AI 辅助开发，不参与工程编译，可安全提交到 Git 供团队共享。部分 `ui-framework` / `compose-ui-framework` 技能带有 `scripts/update-repository.sh` 更新脚本，如需同步最新 API 文档可按技能说明执行。
 
 ## 快速开始（第一次使用本模板）
 
