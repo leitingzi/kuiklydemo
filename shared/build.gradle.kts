@@ -166,3 +166,26 @@ configure<KuiklyConfig> {
         // addSplitPage("route","home")
     }
 }
+
+// 生成 release shared.xcframework 并同步到 macApp 的 Swift Package 目录（app/macApp/shared）。
+// macOS framework 内部含符号链接，Gradle 的 Copy/Sync 任务会解引用符号链接（体积翻倍、Xcode 无法识别），
+// 因此这里用 cp -R 保留原始结构，与 runMacApp.sh 原先的拷贝方式一致。
+tasks.register("publishMacAppXCFramework") {
+    group = "build"
+    description = "生成 shared.xcframework 并同步到 app/macApp/shared，供 macApp 直接引用"
+    dependsOn("podPublishReleaseXCFramework")
+
+    val sourceXCFramework = layout.buildDirectory.dir("cocoapods/publish/release/shared.xcframework")
+    val targetXCFramework = rootProject.layout.projectDirectory.dir("app/macApp/shared/shared.xcframework")
+    inputs.dir(sourceXCFramework)
+    outputs.dir(targetXCFramework)
+
+    doLast {
+        val src = sourceXCFramework.get().asFile
+        val dest = targetXCFramework.asFile
+        project.delete(dest)
+        project.exec {
+            commandLine("cp", "-R", src.absolutePath, dest.absolutePath)
+        }
+    }
+}

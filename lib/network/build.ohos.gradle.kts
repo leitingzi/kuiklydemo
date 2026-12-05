@@ -23,7 +23,7 @@ kotlin {
         }
         val commonMain by getting {
             dependencies {
-                mplementation(project(":lib:core"))
+                implementation(project(":lib:core"))
                 implementation("com.tencent.kuikly-open:core:${Version.getKuiklyOhosVersion()}")
             }
         }

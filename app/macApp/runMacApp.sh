@@ -23,10 +23,8 @@ done
 
 XCFRAMEWORK="app/macApp/shared/shared.xcframework"
 if [ "$SYNC" -eq 1 ] || [ ! -d "$XCFRAMEWORK" ]; then
-  echo "[macApp] 构建 Kotlin 业务产物..."
-  ./gradlew :shared:podPublishReleaseXCFramework --console=plain
-  rm -rf "$XCFRAMEWORK"
-  cp -R shared/build/cocoapods/publish/release/shared.xcframework "$XCFRAMEWORK"
+  echo "[macApp] 构建并同步 Kotlin 业务 XCFramework..."
+  ./gradlew :shared:publishMacAppXCFramework --console=plain
 fi
 
 DERIVED_DATA="$PROJECT_DIR/app/macApp/build/DerivedData"

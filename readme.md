@@ -250,10 +250,22 @@ pod install --repo-update
 
 ### 运行 macOS App
 
-工具栏下拉框中选择 `macApp`，点击运行；或使用脚本：
+macApp 通过 Swift Package 引用 `app/macApp/shared/shared.xcframework`，该产物不入库，需先由 Gradle 生成并同步过去。一条命令即可完成「生成 + 拷贝」：
+
+```shell
+./gradlew :shared:publishMacAppXCFramework
+```
+
+说明：
+
+- 底层生成命令为 `./gradlew :shared:podPublishReleaseXCFramework`（Release 版、覆盖全部 target），产物在 `shared/build/cocoapods/publish/release/shared.xcframework`；
+- `publishMacAppXCFramework` 依赖该任务，并把产物同步到 `app/macApp/shared/shared.xcframework`（每次先清空旧产物，避免残留旧架构切片）；
+- 拷贝用 `cp -R` 而非 Gradle 的 Copy/Sync 任务：macOS framework 内部含符号链接，Gradle 拷贝会解引用符号链接，导致体积翻倍且 Xcode 无法正确识别。
+
+之后工具栏下拉框中选择 `macApp`，点击运行；或使用脚本：
 ```shell
 ./app/macApp/runMacApp.sh                # 构建并启动（已有业务产物时跳过 Kotlin 构建）
-./app/macApp/runMacApp.sh --sync         # 先重新构建 Kotlin 业务 XCFramework 再启动
+./app/macApp/runMacApp.sh --sync         # 先重新构建 Kotlin 业务 XCFramework 再启动（内部调用上面的 Gradle 任务）
 ./app/macApp/runMacApp.sh --build-only   # 只构建，不启动
 ```
 
