@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "network_test",
+  "disableScroll": true,
+  "usingComponents": {
+    "custom-wrapper": "../../custom-wrapper",
+    "comp": "../../comp"
+  }
+}

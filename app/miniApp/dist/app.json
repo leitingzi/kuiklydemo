@@ -3,7 +3,9 @@
     "pages/index/index",
     "pages/router/index",
     "pages/HelloWorld/index",
-    "pages/image_adapter/index"
+    "pages/HelloCompose/index",
+    "pages/image_adapter/index",
+    "pages/network_test/index"
   ],
   "window": {
     "backgroundTextStyle": "light",

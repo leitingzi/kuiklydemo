@@ -63953,7 +63953,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
       // Inline function 'kotlin.js.unsafeCast' call
       // Inline function 'kotlin.js.asDynamic' call
       this.innerText_1.set_textContent_1zeizs_k$(propValue);
-      return true;
+      tmp = true;
     } else {
       tmp = setProp.call(this, propKey, propValue);
     }
